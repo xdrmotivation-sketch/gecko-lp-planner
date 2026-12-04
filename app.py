@@ -50,7 +50,7 @@ def load_pools(pages=2):
         quote_px = float(a.get("quote_token_price_usd") or 0)
         # realistic APR: cap effective vol/tvl turnover at 2.0x/day (upper bound of sustainable
         # fee capture for a passive LP; excess turnover goes to MEV/arb bots, not the LP)
-        eff_turnover = 0.3 * min(1.0, (vol/tvl)/3.0) if tvl > 0 else 0
+        eff_turnover = min(vol/tvl, 1.0) if tvl > 0 else 0
         real_apr = eff_turnover * fr * 365 * 100
         rows.append({"name":a.get("name"),"pair":"/".join(sorted(toks)),"dex":dex_name,
             "tvl":tvl,"vol24":vol,"fee_rate":fr*100,"fee24":fee24,"fee_apr":round(fee_apr,1),
@@ -137,7 +137,7 @@ input[type=number]{appearance:textfield}
 <h2 style="margin-top:0;font-size:18px">Same pair, multiple DEXes: where should you provide?</h2>
 <div id=cmp></div>
 </div>
-<div class=sub style=font-size:11px>IL = constant-product floor 2·√r/(1+r)−1. "Est. APR" models the fee turnover a passive LP can capture (scaled linearly up to 0.3×/day, flat above that: most turnover goes to arbitrage/MEV bots, not the passive position): on concentrated-liquidity pools (Orca Whirlpool, Meteora DLMM) a passive LP only earns fees while the price stays in their range, so the gross pool APR (often 1,000%+ on Solana) is not achievable by a passive position. The cap is a deliberately conservative model of what a passive LP can realistically capture. Estimates only, not financial advice.</div>
+<div class=sub style=font-size:11px>IL = constant-product floor 2·√r/(1+r)−1. "Est. APR" caps the fee turnover an LP captures at 1× TVL/day (turnover above that is arbitrage/MEV flow, not retail flow a passive LP earns from): on concentrated-liquidity pools (Orca Whirlpool, Meteora DLMM) a passive LP only earns fees while the price stays in their range, so the gross pool APR (often 1,000%+ on Solana) is not achievable by a passive position. The cap is a deliberately conservative model of what a passive LP can realistically capture. Estimates only, not financial advice.</div>
 </div>
 <script>
 let POOLS=[];
@@ -165,7 +165,7 @@ function recalc(){
   const il = (2*Math.sqrt(Math.max(rr,1e-6))/(1+Math.max(rr,1e-6))-1);
   const feeDaily = r.tvl>0 ? r.vol24*(r.fee_rate/100)/r.tvl*amt : 0;
   // realistic: cap turnover at 2x/day
-  const effTurnover = 0.3 * Math.min(1.0, (r.vol24/r.tvl)/3.0);
+  const effTurnover = Math.min(r.vol24/r.tvl, 1.0);
   const feeDailyR = amt * effTurnover * (r.fee_rate/100);
   const fee = feeDailyR*days, ilUsd = amt*il, net = fee+ilUsd;
   const h = document.getElementById('hero');

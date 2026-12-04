@@ -1,0 +1,12 @@
+Building in public for the @superteam Long Tail Hackathon with @coingecko_api:
+
+Gecko LP Planner — a dashboard that answers "where should I provide liquidity on Solana?" with real onchain data:
+
+- Fee APR: 24h volume x fee tier / TVL, per pool
+- Impermanent loss: real 24h price moves + stress test (+20%)
+- Same-pair comparison across Orca / Raydium / Meteora / PumpSwap
+
+Live demo + repo: https://xdrmotivation-sketch.github.io/gecko-lp-planner/
+Repo: https://github.com/xdrmotivation-sketch/gecko-lp-planner
+
+#Solana #DeFi #hackathon

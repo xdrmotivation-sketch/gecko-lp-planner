@@ -25,3 +25,21 @@
 - Klaim Analyst: tally.so/r/4arjxO (DONE)
 - Track kita: listing/long-tail-trading-and-financial-markets-with-coingecko-data
 - Results: 22 Des 2026. Prize $25K USDC + API plans; Track1 cash $3K/$2K/$1.25K
+
+
+## Update 4 Des (sore)
+- README.md DONE (end-to-end, math documented, quick start)
+- GitHub repo public DONE: github.com/xdrmotivation-sketch/gecko-lp-planner (main + gh-pages; .env excluded via .gitignore)
+- GitHub Pages LIVE: https://xdrmotivation-sketch.github.io/gecko-lp-planner/ (static snapshot; banner arahkan run lokal utk live data)
+- Cloudflared/localhost.run/pinggy tunnel gagal (429 rate-limit / no URL) -> fallback GitHub Pages OK
+- Submission requirements terverifikasi (dari track listing):
+  * WAJIB: public GitHub repo + link live app/demo + demo video max 3 menit (YouTube/Loom/X)
+  * Judging incl "Design and demo: clear UX & clear 3-minute story"
+  * Solana integration: meaningful use of onchain data (kita: Coingecko onchain API Solana pools) - cukup
+  * Submit di listing page sebelum deadline 15 Des
+- Draft X progress post: /home/agentuser/long-tail/x_post.txt (user posting manual)
+
+## Remaining
+1. User: post X (draft siap) + record demo video 3 menit (bisa di-phase akhir)
+2. Agent: CLMM IL model per price bin (nilai plus besar), grafik IL curve, input modal, filter UI
+3. Snapshot gh-pages refresh berkala tiap ada perubahan signifikan

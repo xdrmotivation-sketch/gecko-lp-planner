@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Gecko LP Planner — LP Position Planner & IL Dashboard for Solana DEXes
-Long Tail Hackathon (Coingecko API x Superteam) — Trading & Financial Markets track
+Gecko LP Planner: LP Position Planner & IL Dashboard for Solana DEXes
+Long Tail Hackathon (Coingecko API x Superteam): Trading & Financial Markets track
 
 Core math (all from real Coingecko onchain data):
 - Fee income: pool.volume_usd_h24 * pool.fee_usd_h24 (actual fees collected)

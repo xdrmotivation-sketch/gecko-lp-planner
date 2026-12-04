@@ -142,7 +142,8 @@ input[type=number]{appearance:textfield}
 <script>
 let POOLS=[];
 async function init(){
-  const d = await (await fetch('/api/pools')).json();
+  let d; try { const resp = await fetch('/api/pools'); d = resp.ok ? await resp.json() : window.EMBEDDED; } catch(e) { d = window.EMBEDDED; }
+  if (!d || !d.rows || !d.rows.length) d = window.EMBEDDED;
   POOLS = d.rows;
   const sel = document.getElementById('poolSel');
   sel.innerHTML = d.rows.slice(0,40).map((r,i)=>`<option value=${i}>${r.name} · ${r.dex} · est. APR ${r.real_apr}% · net ${(r.real_apr+r.il_real).toFixed(1)}%</option>`).join('');

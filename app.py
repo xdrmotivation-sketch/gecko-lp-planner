@@ -46,11 +46,19 @@ def load_pools(pages=2):
         if tvl < 10_000 or vol <= 0: continue
         fee24 = vol*fr; fee_apr = fee24/tvl*365*100 if tvl>0 else 0
         il_real = il_ratio(1+pc/100)*100
+        base_px = float(a.get("base_token_price_usd") or 0)
+        quote_px = float(a.get("quote_token_price_usd") or 0)
+        # realistic APR: cap effective vol/tvl turnover at 2.0x/day (upper bound of sustainable
+        # fee capture for a passive LP; excess turnover goes to MEV/arb bots, not the LP)
+        eff_turnover = min(vol/tvl, 2.0) if tvl > 0 else 0
+        real_apr = eff_turnover * fr * 365 * 100
         rows.append({"name":a.get("name"),"pair":"/".join(sorted(toks)),"dex":dex_name,
             "tvl":tvl,"vol24":vol,"fee_rate":fr*100,"fee24":fee24,"fee_apr":round(fee_apr,1),
+            "real_apr":round(real_apr,1),
+            "base_price":base_px,"quote_price":quote_px,
             "price_change":pc,"il_real":round(il_real,2),"net":round(fee_apr+il_real,1),
             "address":a.get("address"),"pool_created_at":a.get("pool_created_at","")[:10]})
-    rows.sort(key=lambda x: -x["fee_apr"]*math.log(x["tvl"]))
+    rows.sort(key=lambda x: -x["real_apr"]*math.log(x["tvl"]))
     groups = defaultdict(list)
     for r in rows: groups[r["pair"]].append(r)
     cmps = [{"pair":k,"pools":sorted(v,key=lambda x:-x["tvl"])} for k,v in groups.items()
@@ -121,15 +129,15 @@ input[type=number]{appearance:textfield}
 </div>
 
 <div class=card>
-<h2 style="margin-top:0;font-size:18px">Top pools by fee APR <a href="/api/pools.csv" style="float:right;font-size:12px;color:var(--grn)">Download CSV</a></h2>
-<table><tr><th>Pool</th><th>DEX</th><th>TVL $</th><th>Vol 24h $</th><th>Fee %</th><th>Fee APR %</th><th>IL h24 %</th><th>Net h24 %</th></tr><tbody id=tbody></tbody></table>
+<h2 style="margin-top:0;font-size:18px">Top pools by estimated fee APR <a href="/api/pools.csv" style="float:right;font-size:12px;color:var(--grn)">Download CSV</a></h2>
+<table><tr><th>Pool</th><th>DEX</th><th>TVL $</th><th>Vol 24h $</th><th>Fee %</th><th>Est. APR %</th><th>IL h24 %</th><th>Net h24 %</th></tr><tbody id=tbody></tbody></table>
 </div>
 
 <div class=card>
 <h2 style="margin-top:0;font-size:18px">Same pair, multiple DEXes: where should you provide?</h2>
 <div id=cmp></div>
 </div>
-<div class=sub style=font-size:11px>IL = constant-product floor 2·√r/(1+r)−1. Fee tiers: pool-name tier if shown, else per-DEX defaults (see README). Estimates only, not financial advice.</div>
+<div class=sub style=font-size:11px>IL = constant-product floor 2·√r/(1+r)−1. "Est. APR" caps the pool's fee turnover at 2×/day: on concentrated-liquidity pools (Orca Whirlpool, Meteora DLMM) a passive LP only earns fees while the price stays in their range, so the gross pool APR (often 1,000%+ on Solana) is not achievable by a passive position. The cap is a deliberately conservative model of what a passive LP can realistically capture. Estimates only, not financial advice.</div>
 </div>
 <script>
 let POOLS=[];
@@ -137,10 +145,10 @@ async function init(){
   const d = await (await fetch('/api/pools')).json();
   POOLS = d.rows;
   const sel = document.getElementById('poolSel');
-  sel.innerHTML = d.rows.slice(0,40).map((r,i)=>`<option value=${i}>${r.name} · ${r.dex} · APR ${r.fee_apr}%</option>`).join('');
+  sel.innerHTML = d.rows.slice(0,40).map((r,i)=>`<option value=${i}>${r.name} · ${r.dex} · est. APR ${r.real_apr}% (gross ${r.fee_apr}%)</option>`).join('');
   document.getElementById('tbody').innerHTML = d.rows.slice(0,40).map(r=>`<tr><td>${r.name}</td><td><span class=tag>${r.dex}</span></td>
     <td class=num>${fmt(r.tvl)}</td><td class=num>${fmt(r.vol24)}</td><td class=num>${r.fee_rate}</td>
-    <td class=num>${r.fee_apr}</td><td class="num ${r.il_real<0?'neg':'pos'}">${r.il_real}</td><td class="num ${r.net<0?'neg':'pos'}">${r.net}</td></tr>`).join('');
+    <td class=num>${r.real_apr}</td><td class="num ${r.il_real<0?'neg':'pos'}">${r.il_real}</td><td class="num ${r.net<0?'neg':'pos'}">${r.net}</td></tr>`).join('');
   document.getElementById('cmp').innerHTML = d.comparisons.slice(0,5).map(c=>`<h3 style="font-size:15px">${c.pair}</h3>
     <table><tr><th>DEX</th><th>TVL $</th><th>Vol 24h $</th><th>Fee APR %</th></tr>${c.pools.map(p=>
     `<tr class="${p.fee_apr===Math.max(...c.pools.map(x=>x.fee_apr))?'best':''}"><td>${p.dex}</td><td class=num>${fmt(p.tvl)}</td><td class=num>${fmt(p.vol24)}</td><td class=num>${p.fee_apr}</td></tr>`).join('')}</table>`).join('');
@@ -155,13 +163,16 @@ function recalc(){
   const rr = 1+mv/100;
   const il = (2*Math.sqrt(Math.max(rr,1e-6))/(1+Math.max(rr,1e-6))-1);
   const feeDaily = r.tvl>0 ? r.vol24*(r.fee_rate/100)/r.tvl*amt : 0;
-  const fee = feeDaily*days, ilUsd = amt*il, net = fee+ilUsd;
+  // realistic: cap turnover at 2x/day
+  const effTurnover = Math.min(r.vol24/r.tvl, 2.0);
+  const feeDailyR = amt * effTurnover * (r.fee_rate/100);
+  const fee = feeDailyR*days, ilUsd = amt*il, net = fee+ilUsd;
   const h = document.getElementById('hero');
-  h.innerHTML = `<div class=hn><div class="v ${fee>0?'pos':''}">$${feeDaily.toFixed(2)}</div><div class=l>Fee income / day</div></div>
-    <div class=hn><div class="v">${(r.fee_rate).toFixed(2)}%</div><div class=l>Pool fee tier</div></div>
+  h.innerHTML = `<div class=hn><div class="v ${fee>0?'pos':''}">$${feeDailyR.toFixed(2)}</div><div class=l>Fee income / day (est.)</div></div>
+    <div class="hn"><div class="v">${((effTurnover*(r.fee_rate/100)*365)*100).toFixed(1)}%</div><div class=l>Est. fee APR (gross ${r.fee_apr}%)</div></div>
     <div class="hn"><div class="v ${ilUsd<0?'neg':'pos'}">${(il*100).toFixed(2)}%</div><div class=l>Impermanent loss @ ${mv>=0?'+':''}${mv}%</div></div>
     <div class="hn"><div class="v ${net<0?'neg':'pos'}">$${net.toFixed(0)}</div><div class=l>Net P&L in ${days} days</div></div>`;
-  const pts=[]; for(let m=-50;m<=100;m+=5){const rr2=1+m/100;const il2=2*Math.sqrt(Math.max(rr2,1e-6))/(1+Math.max(rr2,1e-6))-1;pts.push([m,(feeDaily*days+amt*il2)/(amt||1)*100])}
+  const pts=[]; for(let m=-50;m<=100;m+=5){const rr2=1+m/100;const il2=2*Math.sqrt(Math.max(rr2,1e-6))/(1+Math.max(rr2,1e-6))-1;pts.push([m,(feeDailyR*days+amt*il2)/(amt||1)*100])}
   const X=m=>(m+50)/150*560+20, Y=p=>170-Math.max(0,Math.min(p,100))/110*150;
   const path=pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join(' ');
   document.getElementById('curve').innerHTML = `<line x1="20" y1="${Y(0)}" x2="580" y2="${Y(0)}" stroke="#1c3a4d"/><path d="${path}" fill="none" stroke="#1aad6e" stroke-width="2.5"/><circle cx="${X(mv)}" cy="${Y((net/(amt||1))*100).toFixed(1)}" r="5" fill="#eaecef"/><text x="${X(mv)}" y="${Y((net/(amt||1))*100)-10}" fill="#eaecef" font-size="11" text-anchor="middle">${mv>=0?'+':''}${mv}%</text><text x="30" y="20" fill="#76839a" font-size="11">Net % of position</text>`;
@@ -184,8 +195,8 @@ def pools_csv():
     rows, _ = load_pools()
     out = io.StringIO()
     w = csv.writer(out)
-    w.writerow(["pool","dex","pair","tvl_usd","volume24h_usd","fee_tier_pct","fee24h_usd","fee_apr_pct","price_change24h_pct","il_real_pct","net_h24_pct","address"])
-    for r in rows: w.writerow([r["name"],r["dex"],r["pair"],r["tvl"],r["vol24"],r["fee_rate"],round(r["fee24"],2),r["fee_apr"],r["price_change"],r["il_real"],r["net"],r["address"]])
+    w.writerow(["pool","dex","pair","tvl_usd","volume24h_usd","fee_tier_pct","gross_fee_apr_pct","realistic_fee_apr_pct","base_token_price_usd","quote_token_price_usd","price_change24h_pct","il_real_pct","address"])
+    for r in rows: w.writerow([r["name"],r["dex"],r["pair"],r["tvl"],r["vol24"],r["fee_rate"],r["fee_apr"],r["real_apr"],r["base_price"],r["quote_price"],r["price_change"],r["il_real"],r["address"]])
     return Response(out.getvalue(), mimetype="text/csv", headers={"Content-Disposition":"attachment;filename=gecko_lp_pools.csv"})
 
 if __name__ == "__main__":

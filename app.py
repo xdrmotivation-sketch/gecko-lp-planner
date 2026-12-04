@@ -57,14 +57,15 @@ def load_pools(dex=None, pages=2):
 
 TPL = """<!doctype html><html><head><meta charset=utf-8><title>Gecko LP Planner · Solana LP Position Planner</title>
 <style>
-body{background:#0d1117;color:#e6edf3;font-family:-apple-system,Segoe UI,Roboto,sans-serif;margin:0;padding:24px}
-h1{color:#58a6ff;margin:0 0 4px} .sub{color:#8b949e;margin-bottom:20px}
+body{background:#05202f;color:#eaecef;font-family:-apple-system,Segoe UI,Roboto,sans-serif;margin:0;padding:24px}
+h1{color:#1aad6e;margin:0 0 4px} .sub{color:#76839a;margin-bottom:20px}
 table{border-collapse:collapse;width:100%;margin-bottom:32px}
-th{background:#161b22;color:#58a6ff;text-align:left;padding:8px 10px;border:1px solid #30363d;font-size:13px}
-td{padding:7px 10px;border:1px solid #30363d;font-size:13px} tr:hover td{background:#161b22}
+th{background:#0d2d3f;color:#1aad6e;text-align:left;padding:8px 10px;border:1px solid #1c3a4d;font-size:13px}
+td{padding:7px 10px;border:1px solid #1c3a4d;font-size:13px} tr:hover td{background:#0d2d3f}
 .num{text-align:right;font-variant-numeric:tabular-nums}
-.pos{color:#3fb950}.neg{color:#f85149}.tag{background:#1f6feb;color:#fff;border-radius:10px;padding:2px 8px;font-size:11px}
-.best{outline:1px solid #3fb950}
+.pos{color:#1aad6e}.neg{color:#f6465d}.tag{background:#1aad6e;color:#05202f;border-radius:10px;padding:2px 8px;font-size:11px;font-weight:600}
+.best{outline:1px solid #1aad6e}
+h2,h3{color:#eaecef}
 </style></head><body>
 <h1>Gecko LP Planner</h1>
 <div class=sub>Solana LP position planner: fee income vs impermanent loss, powered by Coingecko onchain data · Long Tail Hackathon</div>

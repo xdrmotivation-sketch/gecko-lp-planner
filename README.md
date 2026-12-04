@@ -1,6 +1,6 @@
 # Gecko LP Planner
 
-**LP Position Planner & Impermanent Loss Dashboard for Solana DEXes** — built with the [Coingecko Onchain API](https://www.coingecko.com/en/api) for the **Long Tail Hackathon** (Coingecko × Superteam Earn), Trading & Financial Markets track.
+**LP Position Planner & Impermanent Loss Dashboard for Solana DEXes** built with the [Coingecko Onchain API](https://www.coingecko.com/en/api) for the **Long Tail Hackathon** (Coingecko × Superteam Earn), Trading & Financial Markets track.
 
 ## What it does
 
@@ -9,7 +9,7 @@ Helps a liquidity provider answer two questions **with real on-chain data**, bef
 1. **Where is the fee income actually better?** Compare the same trading pair across DEXes (Orca, Raydium, Meteora, PumpSwap, PancakeSwap V3 …) using live 24h volume × fee tier ÷ TVL.
 2. **What does a price move cost me?** Impermanent loss computed from each pool's real 24h price change, plus a user-definable stress scenario (e.g. +20%).
 
-Judging criteria addressed directly: *numbers must be correct and risk must be visible* — every row shows fee APR, real-h24 IL, net result, and a stress-test column side by side.
+Judging criteria addressed directly: *numbers must be correct and risk must be visible* every row shows fee APR, real-h24 IL, net result, and a stress-test column side by side.
 
 ## Quick start
 
@@ -51,10 +51,10 @@ Fee tiers are taken from the pool name when present (e.g. `0.01%`), otherwise pe
 r  = price_ratio  (e.g. 1.2 for a +20% move of token A vs token B)
 IL = 2·√r / (1 + r) − 1
 ```
-This is the *floor* for concentrated-liquidity positions: CL pools re-balance, so real IL differs — but the CP model is the standard conservative benchmark. The dashboard shows **both** the real 24h IL (from each pool's actual price change) and a stress scenario.
+This is the *floor* for concentrated-liquidity positions: CL pools re-balance, so real IL differs but the CP model is the standard conservative benchmark. The dashboard shows **both** the real 24h IL (from each pool's actual price change) and a stress scenario.
 
 ### Sanity filters
-- Pools with TVL < $10,000 are excluded — fee APR is meaningless there (a $2k pool can show 90,000% APR on one swap).
+- Pools with TVL < $10,000 are excluded fee APR is meaningless there (a $2k pool can show 90,000% APR on one swap).
 - Pools with zero 24h volume are excluded.
 
 ## API endpoints used
@@ -69,7 +69,7 @@ Works on any Coingecko plan that includes on-chain data (Analyst plan and above)
 
 Dark-themed single-page dashboard:
 - **Top pools by fee APR** (weighted by real TVL via log-liquidity ranking so dust pools don't dominate)
-- **Same-pair comparison** — the same pair on multiple DEXes side by side, best fee APR highlighted
+- **Same-pair comparison** the same pair on multiple DEXes side by side, best fee APR highlighted
 - Columns: TVL, 24h volume, fee tier, fee APR, real-24h IL, net, stress-test IL @ ±N%, net
 
 JSON API: `GET /api/pools` returns `{rows, comparisons}`.
@@ -83,7 +83,7 @@ JSON API: `GET /api/pools` returns `{rows, comparisons}`.
 
 ## Disclaimer
 
-Data provided by Coingecko. Estimates are for research purposes only — not financial advice. IL is model-based; actual LP returns depend on pool mechanics, price path, and liquidity distribution.
+Data provided by Coingecko. Estimates are for research purposes only not financial advice. IL is model-based; actual LP returns depend on pool mechanics, price path, and liquidity distribution.
 
 ---
-Built for the Long Tail Hackathon — Dec 2026. Track: **Trading & Financial Markets**.
+Built for the Long Tail Hackathon Dec 2026. Track: **Trading & Financial Markets**.

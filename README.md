@@ -74,6 +74,18 @@ Dark-themed single-page dashboard:
 
 JSON API: `GET /api/pools` returns `{rows, comparisons}`.
 
+
+
+## How Coingecko API is used
+
+- `GET /onchain/networks/solana/pools` (paginated, `include=dex,base_token,quote_token`) — the only data source. Pool attributes used: `volume_usd.h24`, `reserve_in_usd`, `price_change_percentage.h24`, `name` (fee tier), relationships for DEX name and token symbols.
+- Attribution shown on every page the data appears, per the Coingecko attribution guide.
+
+## How Solana is used
+
+- All pools in the planner are Solana mainnet DEX pools: Orca, Raydium, Meteora, PumpSwap, PancakeSwap V3 (Solana) and others, fetched through Coingecko's Solana network endpoint (`networks/solana`).
+- Pool addresses (Solana program accounts) are included in the CSV export for on-chain verification on Solscan.
+
 ## Roadmap
 
 - [ ] Concentrated-liquidity (CLMM) IL model per price bin

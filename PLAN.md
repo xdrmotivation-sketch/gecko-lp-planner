@@ -43,3 +43,29 @@
 1. User: post X (draft siap) + record demo video 3 menit (bisa di-phase akhir)
 2. Agent: CLMM IL model per price bin (nilai plus besar), grafik IL curve, input modal, filter UI
 3. Snapshot gh-pages refresh berkala tiap ada perubahan signifikan
+
+
+## BENCHMARK KOMPETITOR (4 Des) — hasil riset submission orang lain
+Ditemukan 154 repo di GitHub utk Long Tail. Benchmark terkuat:
+
+1. **CrowLab Proof** (crowlab.ai/proof, Trading track) — PALING KUAT:
+   - backtest memecoin "every coin, dead ones included", survivorship bias dihitung eksplisit
+   - rules "sealed on Solana" (SHA-256 onchain memo, anti-tuning-after-fact) — killer feature
+   - live paper engine jalan trade-by-trade real-time
+2. **ExitCheck** (exitcheck.pages.dev) — UI paling polish:
+   - hero angka besar, progress bar, toggle 25/50/75/100%, practice wallet, PNG/CSV export
+   - interactive wallet input, language/currency switch
+3. **Hidden Cost Checker** — price impact per pool + flag pool dengan liquidity ngaco
+4. Lainnya: momentum screener, daily recap generator, tax ledger, DD agent — rata2 CLI/simple
+
+GAP KITA vs MEREKA:
+- (+) Kita: unique angle LP-side (mereka trader-side), IL math benar, live gh-pages, theme CG
+- (-) UI kita: tabel polos tanpa interaksi, gak ada input, gak ada visual/chart, gak ada hero number
+- (-) README kita: belum ada .env.example, screenshots, GIF, "How Solana is used" section, attribution badge
+- (-) Fungsi: gak ada interaktivitas (mereka semua punya input user)
+
+PRIORITAS UPGRADE (biar setara kompetitor atas):
+1. Hero number: "Simulate $X position in pool Y" -> hasil fee/day vs IL besar di atas
+2. Interaktif: input jumlah modal + pilih pool + slider price move -> recalculate live
+3. Chart IL curve (svg inline, tanpa lib berat)
+4. README: .env.example, screenshots folder, "How Coingecko/Solana is used" sections, attribution badge/link CG

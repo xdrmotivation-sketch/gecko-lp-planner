@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gecko LP Planner — Web Dashboard (Flask). Run: python3 app.py -> http://localhost:5000"""
+"""Gecko LP Planner: Web Dashboard (Flask). Run: python3 app.py -> http://localhost:5000"""
 import json, math, os, urllib.request
 from collections import defaultdict
 from flask import Flask, jsonify, render_template_string
@@ -55,7 +55,7 @@ def load_pools(dex=None, pages=2):
     cmp.sort(key=lambda c: -c["pools"][0]["tvl"])
     return rows[:80], cmp[:8]
 
-TPL = """<!doctype html><html><head><meta charset=utf-8><title>Gecko LP Planner — Solana LP Position Planner</title>
+TPL = """<!doctype html><html><head><meta charset=utf-8><title>Gecko LP Planner · Solana LP Position Planner</title>
 <style>
 body{background:#0d1117;color:#e6edf3;font-family:-apple-system,Segoe UI,Roboto,sans-serif;margin:0;padding:24px}
 h1{color:#58a6ff;margin:0 0 4px} .sub{color:#8b949e;margin-bottom:20px}
@@ -67,7 +67,7 @@ td{padding:7px 10px;border:1px solid #30363d;font-size:13px} tr:hover td{backgro
 .best{outline:1px solid #3fb950}
 </style></head><body>
 <h1>Gecko LP Planner</h1>
-<div class=sub>Solana LP position planner — fee income vs impermanent loss, powered by Coingecko onchain data · Long Tail Hackathon</div>
+<div class=sub>Solana LP position planner: fee income vs impermanent loss, powered by Coingecko onchain data · Long Tail Hackathon</div>
 <h2>Top pools by fee APR (weighted by real TVL)</h2>
 <table><tr><th>Pool</th><th>DEX</th><th>TVL $</th><th>Vol 24h $</th><th>Fee %</th><th>Fee APR %</th><th>IL h24 real %</th><th>Net h24 %</th><th>IL @+20% %</th><th>Net @+20 %</th></tr>
 {% for r in rows %}<tr><td>{{r.name}}</td><td><span class=tag>{{r.dex}}</span></td>
@@ -75,7 +75,7 @@ td{padding:7px 10px;border:1px solid #30363d;font-size:13px} tr:hover td{backgro
 <td class=num>{{r.fee_rate}}</td><td class=num>{{r.fee_apr}}</td>
 <td class=num class="{{'neg' if r.il_real<0 else 'pos'}}">{{r.il_real}}</td>
 <td class=num>{{r.net}}</td><td class=num class=neg>{{r.il20}}</td><td class=num>{{r.net20}}</td></tr>{% endfor %}</table>
-<h2>Same pair, multiple DEXes — where should you provide?</h2>
+<h2>Same pair, multiple DEXes: where should you provide?</h2>
 {% for c in cmp %}<h3>{{c.pair}}</h3><table><tr><th>DEX</th><th>TVL $</th><th>Vol 24h $</th><th>Fee APR %</th></tr>
 {% for p in c.pools %}<tr class="{{'best' if p.fee_apr == c.pools|map(attribute='fee_apr')|max}}"><td>{{p.dex}}</td>
 <td class=num>{{"{:,.0f}".format(p.tvl)}}</td><td class=num>{{"{:,.0f}".format(p.vol24)}}</td>

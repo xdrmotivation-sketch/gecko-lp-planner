@@ -1,167 +1,100 @@
-<!doctype html><html><head><meta charset=utf-8><title>Gecko LP Planner · Solana LP Position Planner</title>
+<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Gecko LP Planner · Solana LP Position Planner</title>
 <style>
-body{background:#05202f;color:#eaecef;font-family:-apple-system,Segoe UI,Roboto,sans-serif;margin:0;padding:24px}
-h1{color:#1aad6e;margin:0 0 4px} .sub{color:#76839a;margin-bottom:20px}
-table{border-collapse:collapse;width:100%;margin-bottom:32px}
-th{background:#0d2d3f;color:#1aad6e;text-align:left;padding:8px 10px;border:1px solid #1c3a4d;font-size:13px}
-td{padding:7px 10px;border:1px solid #1c3a4d;font-size:13px} tr:hover td{background:#0d2d3f}
+:root{--bg:#05202f;--bg2:#0d2d3f;--bd:#1c3a4d;--grn:#1aad6e;--red:#f6465d;--txt:#eaecef;--dim:#76839a}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--txt);font-family:-apple-system,Segoe UI,Roboto,sans-serif;margin:0;padding:24px}
+.wrap{max-width:1100px;margin:0 auto}
+h1{color:var(--grn);margin:0 0 4px;font-size:28px} .sub{color:var(--dim);margin-bottom:8px}
+.attr{font-size:12px;color:var(--dim);margin-bottom:24px}.attr a{color:var(--grn)}
+.card{background:var(--bg2);border:1px solid var(--bd);border-radius:12px;padding:20px;margin-bottom:24px}
+.sim{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:12px;align-items:end;margin-bottom:16px}
+label{font-size:12px;color:var(--dim);display:block;margin-bottom:4px}
+select,input{background:#05202f;border:1px solid var(--bd);color:var(--txt);border-radius:8px;padding:10px;font-size:14px;width:100%}
+button{background:var(--grn);color:#05202f;border:none;border-radius:8px;padding:11px 20px;font-size:14px;font-weight:700;cursor:pointer}
+button:hover{filter:brightness(1.1)}
+.hero{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}
+.hn{background:#05202f;border:1px solid var(--bd);border-radius:10px;padding:14px;text-align:center}
+.hn .v{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+.hn .l{font-size:11px;color:var(--dim);margin-top:4px}
+.pos{color:var(--grn)}.neg{color:var(--red)}
+.slider{width:100%;accent-color:var(--grn)}
+.slbl{display:flex;justify-content:space-between;font-size:12px;color:var(--dim)}
+table{border-collapse:collapse;width:100%}
+th{background:#05202f;color:var(--grn);text-align:left;padding:8px 10px;border:1px solid var(--bd);font-size:12px}
+td{padding:7px 10px;border:1px solid var(--bd);font-size:13px} tr:hover td{background:#05202f}
 .num{text-align:right;font-variant-numeric:tabular-nums}
-.pos{color:#1aad6e}.neg{color:#f6465d}.tag{background:#1aad6e;color:#05202f;border-radius:10px;padding:2px 8px;font-size:11px;font-weight:600}
-.best{outline:1px solid #1aad6e}
-h2,h3{color:#eaecef}
-</style></head><body><div style="background:#1aad6e;color:#05202f;padding:8px 24px;font-size:13px">Static snapshot of live dashboard (refreshed regularly during the hackathon). Run locally with <code>python3 app.py</code> for live data.</div>
+.tag{background:var(--grn);color:#05202f;border-radius:10px;padding:2px 8px;font-size:11px;font-weight:600}
+.best{outline:1px solid var(--grn)}
+input[type=number]{appearance:textfield}
+@media(max-width:720px){.sim{grid-template-columns:1fr 1fr}.hero{grid-template-columns:1fr 1fr}}
+</style></head><body><div class=wrap>
 <h1>Gecko LP Planner</h1>
-<div class=sub>Solana LP position planner: fee income vs impermanent loss, powered by Coingecko onchain data · Long Tail Hackathon</div>
-<h2>Top pools by fee APR (weighted by real TVL)</h2>
-<table><tr><th>Pool</th><th>DEX</th><th>TVL $</th><th>Vol 24h $</th><th>Fee %</th><th>Fee APR %</th><th>IL h24 real %</th><th>Net h24 %</th><th>IL @+20% %</th><th>Net @+20 %</th></tr>
-<tr><td>Jordglob / SOL</td><td><span class=tag>PumpSwap</span></td>
-<td class=num>20,060</td><td class=num>3,457,533</td>
-<td class=num>0.25</td><td class=num>15728.1</td>
-<td class=num class="neg">-8.29</td>
-<td class=num>15719.8</td><td class=num class=neg>-0.41</td><td class=num>15727.7</td></tr><tr><td>STRK / USDC</td><td><span class=tag>Raydium (CLMM)</span></td>
-<td class=num>28,743</td><td class=num>1,726,127</td>
-<td class=num>0.25</td><td class=num>5480.0</td>
-<td class=num class="neg">-0.07</td>
-<td class=num>5479.9</td><td class=num class=neg>-0.41</td><td class=num>5479.6</td></tr><tr><td>STRK / USDC</td><td><span class=tag>Meteora</span></td>
-<td class=num>90,167</td><td class=num>5,917,620</td>
-<td class=num>0.15</td><td class=num>3593.2</td>
-<td class=num class="neg">-0.05</td>
-<td class=num>3593.2</td><td class=num class=neg>-0.41</td><td class=num>3592.8</td></tr><tr><td>SOL / USDC</td><td><span class=tag>Orca</span></td>
-<td class=num>26,731</td><td class=num>980,753</td>
-<td class=num>0.3</td><td class=num>4017.5</td>
-<td class=num class="neg">-0.01</td>
-<td class=num>4017.5</td><td class=num class=neg>-0.41</td><td class=num>4017.1</td></tr><tr><td>ANT / USDC</td><td><span class=tag>Meteora</span></td>
-<td class=num>574,406</td><td class=num>31,245,492</td>
-<td class=num>0.15</td><td class=num>2978.2</td>
-<td class=num class="pos">-0.0</td>
-<td class=num>2978.2</td><td class=num class=neg>-0.41</td><td class=num>2977.8</td></tr><tr><td>STONK / USDC</td><td><span class=tag>Orca</span></td>
-<td class=num>67,023</td><td class=num>2,090,518</td>
-<td class=num>0.3</td><td class=num>3415.4</td>
-<td class=num class="neg">-0.02</td>
-<td class=num>3415.4</td><td class=num class=neg>-0.41</td><td class=num>3415.0</td></tr><tr><td>QEPE / SOL</td><td><span class=tag>PumpSwap</span></td>
-<td class=num>91,428</td><td class=num>2,844,292</td>
-<td class=num>0.25</td><td class=num>2838.8</td>
-<td class=num class="neg">-28.82</td>
-<td class=num>2809.9</td><td class=num class=neg>-0.41</td><td class=num>2838.3</td></tr><tr><td>cbBTC / WBTC</td><td><span class=tag>Orca</span></td>
-<td class=num>1,015,366</td><td class=num>17,335,260</td>
-<td class=num>0.3</td><td class=num>1869.5</td>
-<td class=num class="neg">-0.01</td>
-<td class=num>1869.5</td><td class=num class=neg>-0.41</td><td class=num>1869.1</td></tr><tr><td>SOL / USDC</td><td><span class=tag>Pancakeswap V3 (Solana)</span></td>
-<td class=num>1,356,093</td><td class=num>26,462,772</td>
-<td class=num>0.25</td><td class=num>1780.7</td>
-<td class=num class="neg">-0.01</td>
-<td class=num>1780.6</td><td class=num class=neg>-0.41</td><td class=num>1780.2</td></tr><tr><td>SOL / USDC</td><td><span class=tag>Orca</span></td>
-<td class=num>17,440,690</td><td class=num>220,245,508</td>
-<td class=num>0.3</td><td class=num>1382.8</td>
-<td class=num class="neg">-0.01</td>
-<td class=num>1382.8</td><td class=num class=neg>-0.41</td><td class=num>1382.4</td></tr><tr><td>QI / SOL</td><td><span class=tag>PumpSwap</span></td>
-<td class=num>94,230</td><td class=num>1,850,257</td>
-<td class=num>0.25</td><td class=num>1791.7</td>
-<td class=num class="neg">-52.45</td>
-<td class=num>1739.3</td><td class=num class=neg>-0.41</td><td class=num>1791.3</td></tr><tr><td>cbBTC / USDC</td><td><span class=tag>Orca</span></td>
-<td class=num>3,156,904</td><td class=num>39,362,242</td>
-<td class=num>0.3</td><td class=num>1365.3</td>
-<td class=num class="neg">-0.01</td>
-<td class=num>1365.3</td><td class=num class=neg>-0.41</td><td class=num>1364.9</td></tr><tr><td>ZEC / USDC</td><td><span class=tag>Orca</span></td>
-<td class=num>3,170,934</td><td class=num>31,501,142</td>
-<td class=num>0.3</td><td class=num>1087.8</td>
-<td class=num class="neg">-0.75</td>
-<td class=num>1087.1</td><td class=num class=neg>-0.41</td><td class=num>1087.4</td></tr><tr><td>WBTC / SOL</td><td><span class=tag>Orca</span></td>
-<td class=num>1,281,394</td><td class=num>13,313,729</td>
-<td class=num>0.3</td><td class=num>1137.7</td>
-<td class=num class="neg">-0.01</td>
-<td class=num>1137.7</td><td class=num class=neg>-0.41</td><td class=num>1137.3</td></tr><tr><td>USDT / USDC</td><td><span class=tag>Byreal</span></td>
-<td class=num>1,081,898</td><td class=num>11,892,419</td>
-<td class=num>0.25</td><td class=num>1003.0</td>
-<td class=num class="pos">-0.0</td>
-<td class=num>1003.0</td><td class=num class=neg>-0.41</td><td class=num>1002.6</td></tr><tr><td>ZEC / SOL</td><td><span class=tag>Orca</span></td>
-<td class=num>3,557,935</td><td class=num>27,435,495</td>
-<td class=num>0.3</td><td class=num>844.4</td>
-<td class=num class="neg">-0.77</td>
-<td class=num>843.6</td><td class=num class=neg>-0.41</td><td class=num>843.9</td></tr><tr><td>SOL / USDC</td><td><span class=tag>Meteora</span></td>
-<td class=num>148,138</td><td class=num>2,893,697</td>
-<td class=num>0.15</td><td class=num>1069.5</td>
-<td class=num class="neg">-0.02</td>
-<td class=num>1069.5</td><td class=num class=neg>-0.41</td><td class=num>1069.1</td></tr><tr><td>SOL / USDC</td><td><span class=tag>Raydium (CLMM)</span></td>
-<td class=num>253,282</td><td class=num>2,776,038</td>
-<td class=num>0.25</td><td class=num>1000.1</td>
-<td class=num class="neg">-0.02</td>
-<td class=num>1000.1</td><td class=num class=neg>-0.41</td><td class=num>999.7</td></tr><tr><td>SOL / USD1</td><td><span class=tag>Byreal</span></td>
-<td class=num>25,345</td><td class=num>329,185</td>
-<td class=num>0.25</td><td class=num>1185.2</td>
-<td class=num class="neg">-0.02</td>
-<td class=num>1185.2</td><td class=num class=neg>-0.41</td><td class=num>1184.8</td></tr><tr><td>SOL / USDC</td><td><span class=tag>Raydium (CLMM)</span></td>
-<td class=num>5,249,813</td><td class=num>40,320,013</td>
-<td class=num>0.25</td><td class=num>700.8</td>
-<td class=num class="neg">-0.02</td>
-<td class=num>700.8</td><td class=num class=neg>-0.41</td><td class=num>700.4</td></tr><tr><td>SOL / USDC</td><td><span class=tag>Orca</span></td>
-<td class=num>113,578</td><td class=num>830,620</td>
-<td class=num>0.3</td><td class=num>800.8</td>
-<td class=num class="neg">-0.02</td>
-<td class=num>800.8</td><td class=num class=neg>-0.41</td><td class=num>800.4</td></tr><tr><td>BIRB / USDC</td><td><span class=tag>Raydium (CLMM)</span></td>
-<td class=num>1,467,474</td><td class=num>3,095,078</td>
-<td class=num>0.25</td><td class=num>192.5</td>
-<td class=num class="pos">-0.0</td>
-<td class=num>192.5</td><td class=num class=neg>-0.41</td><td class=num>192.0</td></tr><tr><td>FUNNY / SOL</td><td><span class=tag>PumpSwap</span></td>
-<td class=num>32,063</td><td class=num>73,283</td>
-<td class=num>0.25</td><td class=num>208.6</td>
-<td class=num class="neg">-1.41</td>
-<td class=num>207.2</td><td class=num class=neg>-0.41</td><td class=num>208.1</td></tr><tr><td>VIDA / SOL</td><td><span class=tag>PumpSwap</span></td>
-<td class=num>1,654,580</td><td class=num>1,505,170</td>
-<td class=num>0.25</td><td class=num>83.0</td>
-<td class=num class="neg">-5.31</td>
-<td class=num>77.7</td><td class=num class=neg>-0.41</td><td class=num>82.6</td></tr><tr><td>Chadmas / SOL</td><td><span class=tag>PumpSwap</span></td>
-<td class=num>31,869</td><td class=num>33,918</td>
-<td class=num>0.25</td><td class=num>97.1</td>
-<td class=num class="pos">-0.0</td>
-<td class=num>97.1</td><td class=num class=neg>-0.41</td><td class=num>96.7</td></tr><tr><td>ACR / SOL</td><td><span class=tag>PumpSwap</span></td>
-<td class=num>4,594,654</td><td class=num>2,400,597</td>
-<td class=num>0.25</td><td class=num>47.7</td>
-<td class=num class="neg">-99.49</td>
-<td class=num>-51.8</td><td class=num class=neg>-0.41</td><td class=num>47.3</td></tr><tr><td>VIDA / SOL</td><td><span class=tag>PumpSwap</span></td>
-<td class=num>2,134,679</td><td class=num>1,028,682</td>
-<td class=num>0.25</td><td class=num>44.0</td>
-<td class=num class="neg">-0.86</td>
-<td class=num>43.1</td><td class=num class=neg>-0.41</td><td class=num>43.6</td></tr><tr><td>GOTF / SOL</td><td><span class=tag>PumpSwap</span></td>
-<td class=num>780,655</td><td class=num>215,482</td>
-<td class=num>0.25</td><td class=num>25.2</td>
-<td class=num class="neg">-2.63</td>
-<td class=num>22.6</td><td class=num class=neg>-0.41</td><td class=num>24.8</td></tr><tr><td>SOL / USDT 0.01%</td><td><span class=tag>Raydium (CLMM)</span></td>
-<td class=num>545,450</td><td class=num>3,313,526</td>
-<td class=num>0.01</td><td class=num>22.2</td>
-<td class=num class="neg">-0.01</td>
-<td class=num>22.2</td><td class=num class=neg>-0.41</td><td class=num>21.8</td></tr><tr><td>ABR / SOL</td><td><span class=tag>PumpSwap</span></td>
-<td class=num>117,006</td><td class=num>12,066</td>
-<td class=num>0.25</td><td class=num>9.4</td>
-<td class=num class="neg">-2.43</td>
-<td class=num>7.0</td><td class=num class=neg>-0.41</td><td class=num>9.0</td></tr><tr><td>SOL / USDC 0.01%</td><td><span class=tag>Raydium (CLMM)</span></td>
-<td class=num>306,849</td><td class=num>195,093</td>
-<td class=num>0.01</td><td class=num>2.3</td>
-<td class=num class="neg">-0.01</td>
-<td class=num>2.3</td><td class=num class=neg>-0.41</td><td class=num>1.9</td></tr></table>
-<h2>Same pair, multiple DEXes: where should you provide?</h2>
-<h3>SOL/USDC</h3><table><tr><th>DEX</th><th>TVL $</th><th>Vol 24h $</th><th>Fee APR %</th></tr>
-<tr class=""><td>Orca</td>
-<td class=num>17,440,690</td><td class=num>220,245,508</td>
-<td class=num>1382.8</td></tr><tr class=""><td>Raydium (CLMM)</td>
-<td class=num>5,249,813</td><td class=num>40,320,013</td>
-<td class=num>700.8</td></tr><tr class=""><td>Pancakeswap V3 (Solana)</td>
-<td class=num>1,356,093</td><td class=num>26,462,772</td>
-<td class=num>1780.7</td></tr><tr class=""><td>Raydium (CLMM)</td>
-<td class=num>306,849</td><td class=num>195,093</td>
-<td class=num>2.3</td></tr><tr class=""><td>Raydium (CLMM)</td>
-<td class=num>253,282</td><td class=num>2,776,038</td>
-<td class=num>1000.1</td></tr><tr class=""><td>Meteora</td>
-<td class=num>148,138</td><td class=num>2,893,697</td>
-<td class=num>1069.5</td></tr><tr class=""><td>Orca</td>
-<td class=num>113,578</td><td class=num>830,620</td>
-<td class=num>800.8</td></tr><tr class="best"><td>Orca</td>
-<td class=num>26,731</td><td class=num>980,753</td>
-<td class=num>4017.5</td></tr></table><h3>SOL/VIDA</h3><table><tr><th>DEX</th><th>TVL $</th><th>Vol 24h $</th><th>Fee APR %</th></tr>
-<tr class=""><td>PumpSwap</td>
-<td class=num>2,134,679</td><td class=num>1,028,682</td>
-<td class=num>44.0</td></tr><tr class="best"><td>PumpSwap</td>
-<td class=num>1,654,580</td><td class=num>1,505,170</td>
-<td class=num>83.0</td></tr></table>
-<div class=sub style=margin-top:24px>Data: Coingecko onchain API (pro). IL = constant-product floor 2·√r/(1+r)−1. Fee tiers: pool-name tier if shown, else per-DEX defaults (documented in README). Not financial advice.</div>
-</body></html>
+<div class=sub>Solana LP position simulator: fee income vs impermanent loss</div>
+<div class=attr>Onchain data powered by <a href="https://www.coingecko.com/en/api">Coingecko API</a> · Long Tail Hackathon · static snapshot with embedded live data (run locally for real-time refresh)</div>
+
+<div class=card>
+<h2 style="margin-top:0;font-size:18px">Simulate your position</h2>
+<div class=sim>
+<div><label>Pool</label><select id=poolSel></select></div>
+<div><label>Position size (USD)</label><input type=number id=amt value=10000 min=1></div>
+<div><label>Holding period (days)</label><input type=number id=days value=30 min=0 max=365></div>
+<div><button onclick=recalc()>Simulate</button></div>
+</div>
+<label>Price move of token A vs B: <b id=mvLbl style="color:var(--grn)">+20%</b></label>
+<input type=range class=slider id=mv min=-50 max=100 value=20 step=1 oninput="recalc()">
+<div class=slbl><span>-50%</span><span>0%</span><span>+100%</span></div>
+<div class=hero id=hero></div>
+<svg id=curve viewBox="0 0 600 180" style="width:100%;background:#05202f;border:1px solid var(--bd);border-radius:8px"></svg>
+<div style="font-size:11px;color:var(--dim);margin-top:4px">Net P&amp;L over holding period vs price move (fee income accumulates, IL follows the constant-product curve)</div>
+</div>
+
+<div class=card>
+<h2 style="margin-top:0;font-size:18px">Top pools by fee APR <a href="/api/pools.csv" style="float:right;font-size:12px;color:var(--grn)">Download CSV</a></h2>
+<table><tr><th>Pool</th><th>DEX</th><th>TVL $</th><th>Vol 24h $</th><th>Fee %</th><th>Fee APR %</th><th>IL h24 %</th><th>Net h24 %</th></tr><tbody id=tbody></tbody></table>
+</div>
+
+<div class=card>
+<h2 style="margin-top:0;font-size:18px">Same pair, multiple DEXes: where should you provide?</h2>
+<div id=cmp></div>
+</div>
+<div class=sub style=font-size:11px>IL = constant-product floor 2·√r/(1+r)−1. Fee tiers: pool-name tier if shown, else per-DEX defaults (see README). Estimates only, not financial advice.</div>
+</div>
+<script>window.EMBEDDED={"comparisons":[{"pair":"SOL/USDC","pools":[{"address":"Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE","dex":"Orca","fee24":640110.29447493,"fee_apr":1379.4,"fee_rate":0.3,"il_real":-0.01,"name":"SOL / USDC","net":1379.4,"pair":"SOL/USDC","pool_created_at":"2026-05-01","price_change":2.934,"tvl":16938011.9416,"vol24":213370098.15831},{"address":"3ucNos4NbumPLZNWztqGHNFFgkHeRMBQAVemeeomsUxv","dex":"Raydium (CLMM)","fee24":93439.24528756425,"fee_apr":648.0,"fee_rate":0.25,"il_real":-0.01,"name":"SOL / USDC","net":648.0,"pair":"SOL/USDC","pool_created_at":"2026-05-01","price_change":2.925,"tvl":5263476.4161,"vol24":37375698.1150257},{"address":"DJNtGuBGEQiUCWE8F981M2C3ZghZt2XLD8f2sQdZ6rsZ","dex":"Pancakeswap V3 (Solana)","fee24":61665.54534395625,"fee_apr":1691.8,"fee_rate":0.25,"il_real":-0.01,"name":"SOL / USDC","net":1691.7,"pair":"SOL/USDC","pool_created_at":"2026-05-01","price_change":2.934,"tvl":1330444.8495,"vol24":24666218.1375825},{"address":"8sLbNZoA1cfnvMJLPfp98ZLAnFSYCFApfJKMbiXNLwxj","dex":"Raydium (CLMM)","fee24":18.839896007259803,"fee_apr":2.3,"fee_rate":0.01,"il_real":-0.01,"name":"SOL / USDC 0.01%","net":2.3,"pair":"SOL/USDC","pool_created_at":"2026-05-01","price_change":2.935,"tvl":301241.3104,"vol24":188398.960072598},{"address":"CYbD9RaToYMtWKA7QZyoLahnHdWq553Vm62Lh6qWtuxq","dex":"Raydium (CLMM)","fee24":6288.5549301856745,"fee_apr":915.9,"fee_rate":0.25,"il_real":-0.01,"name":"SOL / USDC","net":915.9,"pair":"SOL/USDC","pool_created_at":"2026-05-01","price_change":2.934,"tvl":250605.1913,"vol24":2515421.97207427},{"address":"HTvjzsfX3yU6BUodCjZ5vZkUrAxMDTrBs3CJaq43ashR","dex":"Meteora","fee24":3909.5831872062304,"fee_apr":1014.2,"fee_rate":0.15,"il_real":-0.01,"name":"SOL / USDC","net":1014.2,"pair":"SOL/USDC","pool_created_at":"2026-05-01","price_change":2.843,"tvl":140694.9158,"vol24":2606388.79147082},{"address":"FpCMFDFGYotvufJ7HrFHsWEiiQCGbkLCtwHiDnh7o28Q","dex":"Orca","fee24":2231.8165036341,"fee_apr":724.1,"fee_rate":0.3,"il_real":-0.01,"name":"SOL / USDC","net":724.0,"pair":"SOL/USDC","pool_created_at":"2026-05-01","price_change":3.45,"tvl":112506.3585,"vol24":743938.8345447},{"address":"83v8iPyZihDEjDdY8RdZddyZNyUtXngz69Lgo9Kt5d6d","dex":"Orca","fee24":2438.95000971816,"fee_apr":3367.0,"fee_rate":0.3,"il_real":-0.01,"name":"SOL / USDC","net":3367.0,"pair":"SOL/USDC","pool_created_at":"2026-05-01","price_change":2.935,"tvl":26439.4381,"vol24":812983.33657272}]},{"pair":"SOL/VIDA","pools":[{"address":"BX46tros75c1U3yJTWMbiMA5PhxmC2W9wwycCPaJ89oR","dex":"PumpSwap","fee24":2600.7986695796003,"fee_apr":44.7,"fee_rate":0.25,"il_real":-0.94,"name":"VIDA / SOL","net":43.7,"pair":"SOL/VIDA","pool_created_at":"2026-12-02","price_change":31.6,"tvl":2125855.0456,"vol24":1040319.46783184},{"address":"GhDZwoGGFveRbwbJtAWBNj3n4bPtXi3gAFyUqz5bx3Uc","dex":"PumpSwap","fee24":3980.885879857525,"fee_apr":87.4,"fee_rate":0.25,"il_real":-4.6,"name":"VIDA / SOL","net":82.8,"pair":"SOL/VIDA","pool_created_at":"2026-12-03","price_change":85.6,"tvl":1661660.2121,"vol24":1592354.35194301}]}],"rows":[{"address":"EsghL3sRhB8GjgjPV2Jv5hfmYjY5VskBR6s9Kf1pkLmR","dex":"PumpSwap","fee24":8747.064146890501,"fee_apr":14896.4,"fee_rate":0.25,"il_real":-11.22,"name":"Jordglob / SOL","net":14885.2,"pair":"Jordglob/SOL","pool_created_at":"2026-12-04","price_change":170.554,"tvl":21432.5828,"vol24":3498825.6587562},{"address":"97U63t3nNboovws4FXwFxLwJzgJPrjHntQUppqR1mEFD","dex":"Raydium (CLMM)","fee24":4076.61151822655,"fee_apr":5023.8,"fee_rate":0.25,"il_real":-0.02,"name":"STRK / USDC","net":5023.8,"pair":"STRK/USDC","pool_created_at":"2026-10-09","price_change":-3.783,"tvl":29618.0726,"vol24":1630644.60729062},{"address":"FJs4LN9SpSUW5gdePMbBitncsLfh7ZvE7r4XaVUQ7LXt","dex":"Meteora","fee24":45536.03684385255,"fee_apr":2865.3,"fee_rate":0.15,"il_real":-0.0,"name":"ANT / USDC","net":2865.3,"pair":"ANT/USDC","pool_created_at":"2026-11-19","price_change":2.005,"tvl":580070.1754,"vol24":30357357.8959017},{"address":"Eq9tFRMHQ2y7pu9Cp1J8WfQMtQWxCm6KqG3E8XqHAxUg","dex":"Meteora","fee24":8952.973829982195,"fee_apr":3276.1,"fee_rate":0.15,"il_real":-0.02,"name":"STRK / USDC","net":3276.0,"pair":"STRK/USDC","pool_created_at":"2026-01-15","price_change":-3.935,"tvl":99749.0955,"vol24":5968649.21998813},{"address":"83v8iPyZihDEjDdY8RdZddyZNyUtXngz69Lgo9Kt5d6d","dex":"Orca","fee24":2438.95000971816,"fee_apr":3367.0,"fee_rate":0.3,"il_real":-0.01,"name":"SOL / USDC","net":3367.0,"pair":"SOL/USDC","pool_created_at":"2026-05-01","price_change":2.935,"tvl":26439.4381,"vol24":812983.33657272},{"address":"HcnmUwDt3bFLAQSyBbkaw7rN72KGH1pd6UnjxYjGiqjN","dex":"PumpSwap","fee24":7588.956490609225,"fee_apr":2855.8,"fee_rate":0.25,"il_real":-32.12,"name":"QEPE / SOL","net":2823.7,"pair":"QEPE/SOL","pool_created_at":"2026-12-03","price_change":552.678,"tvl":96994.0921,"vol24":3035582.59624369},{"address":"DJNtGuBGEQiUCWE8F981M2C3ZghZt2XLD8f2sQdZ6rsZ","dex":"Pancakeswap V3 (Solana)","fee24":61665.54534395625,"fee_apr":1691.8,"fee_rate":0.25,"il_real":-0.01,"name":"SOL / USDC","net":1691.7,"pair":"SOL/USDC","pool_created_at":"2026-05-01","price_change":2.934,"tvl":1330444.8495,"vol24":24666218.1375825},{"address":"Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE","dex":"Orca","fee24":640110.29447493,"fee_apr":1379.4,"fee_rate":0.3,"il_real":-0.01,"name":"SOL / USDC","net":1379.4,"pair":"SOL/USDC","pool_created_at":"2026-05-01","price_change":2.934,"tvl":16938011.9416,"vol24":213370098.15831},{"address":"BW6QDjTJVoAZ54niFH7Wr7fcKBWcx6VHpmESXJ8FguUp","dex":"PumpSwap","fee24":4836.5133887635,"fee_apr":1938.1,"fee_rate":0.25,"il_real":-51.39,"name":"QI / SOL","net":1886.7,"pair":"QI/SOL","pool_created_at":"2026-12-04","price_change":1386.088,"tvl":91086.7258,"vol24":1934605.3555054},{"address":"4v8ufj8Hj7UvFgtofQJAtzUud5xomwZfEqfCTHZ4wM72","dex":"Orca","fee24":39900.710182852796,"fee_apr":1403.6,"fee_rate":0.3,"il_real":-0.0,"name":"cbBTC / WBTC","net":1403.6,"pair":"WBTC/cbBTC","pool_created_at":"2024-11-08","price_change":0.268,"tvl":1037614.3677,"vol24":13300236.7276176},{"address":"HxA6SKW5qA4o12fjVgTpXdq2YnZ5Zv1s7SB4FFomsyLM","dex":"Orca","fee24":111570.8726824044,"fee_apr":1286.2,"fee_rate":0.3,"il_real":-0.0,"name":"cbBTC / USDC","net":1286.2,"pair":"USDC/cbBTC","pool_created_at":"2026-05-01","price_change":-0.268,"tvl":3166287.2998,"vol24":37190290.8941348},{"address":"GTHKH8s82ZR8GTSFZ1dUu6wfdxhy59wpMShxzG5zjiPm","dex":"Orca","fee24":94602.6224860614,"fee_apr":1077.1,"fee_rate":0.3,"il_real":-0.77,"name":"ZEC / USDC","net":1076.3,"pair":"USDC/ZEC","pool_created_at":"2026-05-01","price_change":28.265,"tvl":3205902.8528,"vol24":31534207.4953538},{"address":"23XoPQqGw9WMsLoqTu8HMzJLD6RnXsufbKyWPLJywsCT","dex":"Byreal","fee24":31131.9340413315,"fee_apr":1050.2,"fee_rate":0.25,"il_real":-0.0,"name":"USDT / USDC","net":1050.2,"pair":"USDC/USDT","pool_created_at":"2026-05-01","price_change":0.237,"tvl":1081961.1267,"vol24":12452773.6165326},{"address":"B5EwJVDuAauzUEEdwvbuXzbFFgEYnUqqS37TUM1c4PQA","dex":"Orca","fee24":36237.1780900437,"fee_apr":1028.8,"fee_rate":0.3,"il_real":-0.0,"name":"WBTC / SOL","net":1028.8,"pair":"SOL/WBTC","pool_created_at":"2026-05-01","price_change":-0.076,"tvl":1285579.6086,"vol24":12079059.3633479},{"address":"2TAgfogn8JRwwTnsGKUa6WUT5Xdv1iMEzfEDMor68X9C","dex":"Orca","fee24":85072.9451530857,"fee_apr":876.5,"fee_rate":0.3,"il_real":-0.77,"name":"ZEC / SOL","net":875.7,"pair":"SOL/ZEC","pool_created_at":"2026-05-09","price_change":28.333,"tvl":3542771.5946,"vol24":28357648.3843619},{"address":"HTvjzsfX3yU6BUodCjZ5vZkUrAxMDTrBs3CJaq43ashR","dex":"Meteora","fee24":3909.5831872062304,"fee_apr":1014.2,"fee_rate":0.15,"il_real":-0.01,"name":"SOL / USDC","net":1014.2,"pair":"SOL/USDC","pool_created_at":"2026-05-01","price_change":2.843,"tvl":140694.9158,"vol24":2606388.79147082},{"address":"CYbD9RaToYMtWKA7QZyoLahnHdWq553Vm62Lh6qWtuxq","dex":"Raydium (CLMM)","fee24":6288.5549301856745,"fee_apr":915.9,"fee_rate":0.25,"il_real":-0.01,"name":"SOL / USDC","net":915.9,"pair":"SOL/USDC","pool_created_at":"2026-05-01","price_change":2.934,"tvl":250605.1913,"vol24":2515421.97207427},{"address":"DyzGYEhdgSn5EEUt4XXviavZ7v7SV2YGrYV8HX3Aw5XT","dex":"Byreal","fee24":743.9792414150251,"fee_apr":1082.7,"fee_rate":0.25,"il_real":-0.01,"name":"SOL / USD1","net":1082.7,"pair":"SOL/USD1","pool_created_at":"2026-05-01","price_change":2.913,"tvl":25081.4795,"vol24":297591.69656601},{"address":"3ucNos4NbumPLZNWztqGHNFFgkHeRMBQAVemeeomsUxv","dex":"Raydium (CLMM)","fee24":93439.24528756425,"fee_apr":648.0,"fee_rate":0.25,"il_real":-0.01,"name":"SOL / USDC","net":648.0,"pair":"SOL/USDC","pool_created_at":"2026-05-01","price_change":2.925,"tvl":5263476.4161,"vol24":37375698.1150257},{"address":"FpCMFDFGYotvufJ7HrFHsWEiiQCGbkLCtwHiDnh7o28Q","dex":"Orca","fee24":2231.8165036341,"fee_apr":724.1,"fee_rate":0.3,"il_real":-0.01,"name":"SOL / USDC","net":724.0,"pair":"SOL/USDC","pool_created_at":"2026-05-01","price_change":3.45,"tvl":112506.3585,"vol24":743938.8345447},{"address":"GUWFT7bbLphGrcpAPnnEnBbe1uErv9e6LLC2qPx2wZy1","dex":"Raydium (CLMM)","fee24":6970.463072440025,"fee_apr":172.9,"fee_rate":0.25,"il_real":-0.01,"name":"BIRB / USDC","net":172.9,"pair":"BIRB/USDC","pool_created_at":"2026-05-01","price_change":2.372,"tvl":1471327.2704,"vol24":2788185.22897601},{"address":"DNbigxWkHfPoV3e2VXgdAFD1vNHu1tkhNB7qBxYAUFgc","dex":"PumpSwap","fee24":177.55952531751177,"fee_apr":202.4,"fee_rate":0.25,"il_real":-1.21,"name":"FUNNY / SOL","net":201.1,"pair":"FUNNY/SOL","pool_created_at":"2026-12-01","price_change":-26.893,"tvl":32026.8519,"vol24":71023.8101270047},{"address":"GhDZwoGGFveRbwbJtAWBNj3n4bPtXi3gAFyUqz5bx3Uc","dex":"PumpSwap","fee24":3980.885879857525,"fee_apr":87.4,"fee_rate":0.25,"il_real":-4.6,"name":"VIDA / SOL","net":82.8,"pair":"SOL/VIDA","pool_created_at":"2026-12-03","price_change":85.6,"tvl":1661660.2121,"vol24":1592354.35194301},{"address":"4xhLMdWLPbwpjRhrCxz2XhjGzWMTFtqNzQNLPKYVRahX","dex":"PumpSwap","fee24":91.62518051244275,"fee_apr":116.2,"fee_rate":0.25,"il_real":-0.37,"name":"Chadmas / SOL","net":115.9,"pair":"Chadmas/SOL","pool_created_at":"2026-11-30","price_change":-15.789,"tvl":28772.3001,"vol24":36650.0722049771},{"address":"CE61pBLfoeT5i2Kv498MHzhEPGwFNQ11ip3Zkkdx6Nfp","dex":"PumpSwap","fee24":6059.6552754842005,"fee_apr":48.8,"fee_rate":0.25,"il_real":-99.49,"name":"ACR / SOL","net":-50.7,"pair":"ACR/SOL","pool_created_at":"2026-12-03","price_change":15263867.801,"tvl":4529355.3177,"vol24":2423862.11019368},{"address":"BX46tros75c1U3yJTWMbiMA5PhxmC2W9wwycCPaJ89oR","dex":"PumpSwap","fee24":2600.7986695796003,"fee_apr":44.7,"fee_rate":0.25,"il_real":-0.94,"name":"VIDA / SOL","net":43.7,"pair":"SOL/VIDA","pool_created_at":"2026-12-02","price_change":31.6,"tvl":2125855.0456,"vol24":1040319.46783184},{"address":"FmqxfJ7kW6qUmyAj5JL6C9VgRBJhrnVvWfRS3q41wWDH","dex":"PumpSwap","fee24":540.28126907057,"fee_apr":25.4,"fee_rate":0.25,"il_real":-2.33,"name":"GOTF / SOL","net":23.0,"pair":"GOTF/SOL","pool_created_at":"2026-12-02","price_change":54.682,"tvl":777737.0877,"vol24":216112.507628228},{"address":"3nMFwZXwY1s1M5s8vYAHqd4wGs4iSxXE4LRoUMMYqEgF","dex":"Raydium (CLMM)","fee24":291.95504656882,"fee_apr":19.8,"fee_rate":0.01,"il_real":-0.01,"name":"SOL / USDT 0.01%","net":19.8,"pair":"SOL/USDT","pool_created_at":"2026-05-01","price_change":2.935,"tvl":537124.1227,"vol24":2919550.4656882},{"address":"BJ95wP5e4RmLJVcGd1KCG2L8k4tsSCQuik9DhBTGaGwv","dex":"PumpSwap","fee24":30.3738195434935,"fee_apr":9.5,"fee_rate":0.25,"il_real":-2.27,"name":"ABR / SOL","net":7.2,"pair":"ABR/SOL","pool_created_at":"2026-12-01","price_change":53.833,"tvl":116708.2344,"vol24":12149.5278173974},{"address":"8sLbNZoA1cfnvMJLPfp98ZLAnFSYCFApfJKMbiXNLwxj","dex":"Raydium (CLMM)","fee24":18.839896007259803,"fee_apr":2.3,"fee_rate":0.01,"il_real":-0.01,"name":"SOL / USDC 0.01%","net":2.3,"pair":"SOL/USDC","pool_created_at":"2026-05-01","price_change":2.935,"tvl":301241.3104,"vol24":188398.960072598}]}
+;
+let POOLS=[];
+async function init(){
+  let d; try { d = await (await fetch('/api/pools')).json(); } catch(e) { d = window.EMBEDDED; }
+  POOLS = d.rows;
+  const sel = document.getElementById('poolSel');
+  sel.innerHTML = d.rows.slice(0,40).map((r,i)=>`<option value=${i}>${r.name} · ${r.dex} · APR ${r.fee_apr}%</option>`).join('');
+  document.getElementById('tbody').innerHTML = d.rows.slice(0,40).map(r=>`<tr><td>${r.name}</td><td><span class=tag>${r.dex}</span></td>
+    <td class=num>${fmt(r.tvl)}</td><td class=num>${fmt(r.vol24)}</td><td class=num>${r.fee_rate}</td>
+    <td class=num>${r.fee_apr}</td><td class="num ${r.il_real<0?'neg':'pos'}">${r.il_real}</td><td class="num ${r.net<0?'neg':'pos'}">${r.net}</td></tr>`).join('');
+  document.getElementById('cmp').innerHTML = d.comparisons.slice(0,5).map(c=>`<h3 style="font-size:15px">${c.pair}</h3>
+    <table><tr><th>DEX</th><th>TVL $</th><th>Vol 24h $</th><th>Fee APR %</th></tr>${c.pools.map(p=>
+    `<tr class="${p.fee_apr===Math.max(...c.pools.map(x=>x.fee_apr))?'best':''}"><td>${p.dex}</td><td class=num>${fmt(p.tvl)}</td><td class=num>${fmt(p.vol24)}</td><td class=num>${p.fee_apr}</td></tr>`).join('')}</table>`).join('');
+  recalc();
+}
+function fmt(n){return n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).toFixed(1)+'K':n.toFixed(0)}
+function recalc(){
+  const r = POOLS[+document.getElementById('poolSel').value||0]; if(!r)return;
+  const amt = +document.getElementById('amt').value||0, days = +document.getElementById('days').value||0;
+  const mv = +document.getElementById('mv').value;
+  document.getElementById('mvLbl').textContent = (mv>=0?'+':'')+mv+'%';
+  const rr = 1+mv/100;
+  const il = (2*Math.sqrt(Math.max(rr,1e-6))/(1+Math.max(rr,1e-6))-1);
+  const feeDaily = r.tvl>0 ? r.vol24*(r.fee_rate/100)/r.tvl*amt : 0;
+  const fee = feeDaily*days, ilUsd = amt*il, net = fee+ilUsd;
+  const h = document.getElementById('hero');
+  h.innerHTML = `<div class=hn><div class="v ${fee>0?'pos':''}">$${feeDaily.toFixed(2)}</div><div class=l>Fee income / day</div></div>
+    <div class=hn><div class="v">${(r.fee_rate).toFixed(2)}%</div><div class=l>Pool fee tier</div></div>
+    <div class="hn"><div class="v ${ilUsd<0?'neg':'pos'}">${(il*100).toFixed(2)}%</div><div class=l>Impermanent loss @ ${mv>=0?'+':''}${mv}%</div></div>
+    <div class="hn"><div class="v ${net<0?'neg':'pos'}">$${net.toFixed(0)}</div><div class=l>Net P&L in ${days} days</div></div>`;
+  const pts=[]; for(let m=-50;m<=100;m+=5){const rr2=1+m/100;const il2=2*Math.sqrt(Math.max(rr2,1e-6))/(1+Math.max(rr2,1e-6))-1;pts.push([m,(feeDaily*days+amt*il2)/(amt||1)*100])}
+  const X=m=>(m+50)/150*560+20, Y=p=>170-Math.max(0,Math.min(p,100))/110*150;
+  const path=pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join(' ');
+  document.getElementById('curve').innerHTML = `<line x1="20" y1="${Y(0)}" x2="580" y2="${Y(0)}" stroke="#1c3a4d"/><path d="${path}" fill="none" stroke="#1aad6e" stroke-width="2.5"/><circle cx="${X(mv)}" cy="${Y((net/(amt||1))*100).toFixed(1)}" r="5" fill="#eaecef"/><text x="${X(mv)}" y="${Y((net/(amt||1))*100)-10}" fill="#eaecef" font-size="11" text-anchor="middle">${mv>=0?'+':''}${mv}%</text><text x="30" y="20" fill="#76839a" font-size="11">Net % of position</text>`;
+}
+init();
+</script></body></html>

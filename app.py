@@ -1,28 +1,32 @@
 #!/usr/bin/env python3
-"""Gecko LP Planner: Web Dashboard (Flask). Run: python3 app.py -> http://localhost:5000"""
-import json, math, os, urllib.request
+"""Gecko LP Planner v2: interactive LP simulator + IL curve + dashboard. Flask."""
+import json, math, os, re, urllib.request, io, csv
 from collections import defaultdict
-from flask import Flask, jsonify, render_template_string
+from flask import Flask, jsonify, render_template_string, request, Response
 
 _env = open(os.path.join(os.path.dirname(__file__), ".env")).read()
 KEY = dict(l.split("=",1) for l in _env.strip().splitlines())["COINGECKO_API_KEY"]
 BASE = "https://pro-api.coingecko.com/api/v3"
 DEFAULT_FEE = {"raydium":0.0025,"raydium-clmm":0.0025,"orca":0.0030,"meteora":0.0015,
  "pancakeswap-v3-solana":0.0025,"fluxbeam":0.0030}
-import re
+
+_cache = {"pools":None,"ts":0}
 
 def api(path, params=""):
     url = f"{BASE}{path}" + (f"?{params}" if params else "")
     req = urllib.request.Request(url, headers={"x-cg-pro-api-key":KEY,"Accept":"application/json"})
     with urllib.request.urlopen(req, timeout=30) as f: return json.load(f)
 
-def il(r): return 2*math.sqrt(max(r,0.0001))/(1+max(r,0.0001)) - 1
+def il_ratio(r):
+    r = max(r, 1e-6)
+    return 2*math.sqrt(r)/(1+r) - 1
 
-def load_pools(dex=None, pages=2):
+def load_pools(pages=2):
+    import time
+    if _cache["pools"] and time.time()-_cache["ts"] < 120: return _cache["pools"]
     pools, included = [], []
     for pg in range(1, pages+1):
-        p = f"page={pg}&include=dex,base_token,quote_token" + (f"&dex={dex}" if dex else "")
-        d = api("/onchain/networks/solana/pools", p)
+        d = api("/onchain/networks/solana/pools", f"page={pg}&include=dex,base_token,quote_token")
         pools += d.get("data",[]); included += d.get("included",[])
     inc_map = {i["id"]: i for i in included}
     rows = []
@@ -41,58 +45,148 @@ def load_pools(dex=None, pages=2):
         pc = float((a.get("price_change_percentage") or {}).get("h24") or 0)
         if tvl < 10_000 or vol <= 0: continue
         fee24 = vol*fr; fee_apr = fee24/tvl*365*100 if tvl>0 else 0
-        il_real = il(1+pc/100)*100
+        il_real = il_ratio(1+pc/100)*100
         rows.append({"name":a.get("name"),"pair":"/".join(sorted(toks)),"dex":dex_name,
             "tvl":tvl,"vol24":vol,"fee_rate":fr*100,"fee24":fee24,"fee_apr":round(fee_apr,1),
             "price_change":pc,"il_real":round(il_real,2),"net":round(fee_apr+il_real,1),
-            "il20":round(il(1.2)*100,2),"net20":round(fee_apr+il(1.2)*100,1),
-            "address":a.get("address")})
+            "address":a.get("address"),"pool_created_at":a.get("pool_created_at","")[:10]})
     rows.sort(key=lambda x: -x["fee_apr"]*math.log(x["tvl"]))
     groups = defaultdict(list)
     for r in rows: groups[r["pair"]].append(r)
-    cmp = [{"pair":k,"pools":sorted(v,key=lambda x:-x["tvl"])} for k,v in groups.items()
-           if len(v)>1 and max(x["tvl"] for x in v)>=100_000]
-    cmp.sort(key=lambda c: -c["pools"][0]["tvl"])
-    return rows[:80], cmp[:8]
+    cmps = [{"pair":k,"pools":sorted(v,key=lambda x:-x["tvl"])} for k,v in groups.items()
+            if len(v)>1 and max(x["tvl"] for x in v)>=100_000]
+    cmps.sort(key=lambda c: -c["pools"][0]["tvl"])
+    _cache["pools"] = (rows, cmps); _cache["ts"] = time.time()
+    return _cache["pools"]
 
-TPL = """<!doctype html><html><head><meta charset=utf-8><title>Gecko LP Planner · Solana LP Position Planner</title>
+def simulate(pool_row, amount, move_pct, days):
+    fee_daily = pool_row["tvl"]>0 and pool_row["vol24"]*pool_row["fee_rate"]/pool_row["tvl"]*amount or 0
+    il_pct = il_ratio(1+move_pct/100)*100
+    il_usd = amount*il_pct/100
+    fee_usd = fee_daily*days
+    net = fee_usd + il_usd
+    return {"fee_daily":round(fee_daily,2),"fee_period":round(fee_usd,2),
+            "il_pct":round(il_pct,2),"il_usd":round(il_usd,2),
+            "net_usd":round(net,2),"net_pct":round(net/amount*100,2) if amount else 0}
+
+TPL = r"""<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Gecko LP Planner · Solana LP Position Planner</title>
 <style>
-body{background:#05202f;color:#eaecef;font-family:-apple-system,Segoe UI,Roboto,sans-serif;margin:0;padding:24px}
-h1{color:#1aad6e;margin:0 0 4px} .sub{color:#76839a;margin-bottom:20px}
-table{border-collapse:collapse;width:100%;margin-bottom:32px}
-th{background:#0d2d3f;color:#1aad6e;text-align:left;padding:8px 10px;border:1px solid #1c3a4d;font-size:13px}
-td{padding:7px 10px;border:1px solid #1c3a4d;font-size:13px} tr:hover td{background:#0d2d3f}
+:root{--bg:#05202f;--bg2:#0d2d3f;--bd:#1c3a4d;--grn:#1aad6e;--red:#f6465d;--txt:#eaecef;--dim:#76839a}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--txt);font-family:-apple-system,Segoe UI,Roboto,sans-serif;margin:0;padding:24px}
+.wrap{max-width:1100px;margin:0 auto}
+h1{color:var(--grn);margin:0 0 4px;font-size:28px} .sub{color:var(--dim);margin-bottom:8px}
+.attr{font-size:12px;color:var(--dim);margin-bottom:24px}.attr a{color:var(--grn)}
+.card{background:var(--bg2);border:1px solid var(--bd);border-radius:12px;padding:20px;margin-bottom:24px}
+.sim{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:12px;align-items:end;margin-bottom:16px}
+label{font-size:12px;color:var(--dim);display:block;margin-bottom:4px}
+select,input{background:#05202f;border:1px solid var(--bd);color:var(--txt);border-radius:8px;padding:10px;font-size:14px;width:100%}
+button{background:var(--grn);color:#05202f;border:none;border-radius:8px;padding:11px 20px;font-size:14px;font-weight:700;cursor:pointer}
+button:hover{filter:brightness(1.1)}
+.hero{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}
+.hn{background:#05202f;border:1px solid var(--bd);border-radius:10px;padding:14px;text-align:center}
+.hn .v{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+.hn .l{font-size:11px;color:var(--dim);margin-top:4px}
+.pos{color:var(--grn)}.neg{color:var(--red)}
+.slider{width:100%;accent-color:var(--grn)}
+.slbl{display:flex;justify-content:space-between;font-size:12px;color:var(--dim)}
+table{border-collapse:collapse;width:100%}
+th{background:#05202f;color:var(--grn);text-align:left;padding:8px 10px;border:1px solid var(--bd);font-size:12px}
+td{padding:7px 10px;border:1px solid var(--bd);font-size:13px} tr:hover td{background:#05202f}
 .num{text-align:right;font-variant-numeric:tabular-nums}
-.pos{color:#1aad6e}.neg{color:#f6465d}.tag{background:#1aad6e;color:#05202f;border-radius:10px;padding:2px 8px;font-size:11px;font-weight:600}
-.best{outline:1px solid #1aad6e}
-h2,h3{color:#eaecef}
-</style></head><body>
+.tag{background:var(--grn);color:#05202f;border-radius:10px;padding:2px 8px;font-size:11px;font-weight:600}
+.best{outline:1px solid var(--grn)}
+input[type=number]{appearance:textfield}
+@media(max-width:720px){.sim{grid-template-columns:1fr 1fr}.hero{grid-template-columns:1fr 1fr}}
+</style></head><body><div class=wrap>
 <h1>Gecko LP Planner</h1>
-<div class=sub>Solana LP position planner: fee income vs impermanent loss, powered by Coingecko onchain data · Long Tail Hackathon</div>
-<h2>Top pools by fee APR (weighted by real TVL)</h2>
-<table><tr><th>Pool</th><th>DEX</th><th>TVL $</th><th>Vol 24h $</th><th>Fee %</th><th>Fee APR %</th><th>IL h24 real %</th><th>Net h24 %</th><th>IL @+20% %</th><th>Net @+20 %</th></tr>
-{% for r in rows %}<tr><td>{{r.name}}</td><td><span class=tag>{{r.dex}}</span></td>
-<td class=num>{{"{:,.0f}".format(r.tvl)}}</td><td class=num>{{"{:,.0f}".format(r.vol24)}}</td>
-<td class=num>{{r.fee_rate}}</td><td class=num>{{r.fee_apr}}</td>
-<td class=num class="{{'neg' if r.il_real<0 else 'pos'}}">{{r.il_real}}</td>
-<td class=num>{{r.net}}</td><td class=num class=neg>{{r.il20}}</td><td class=num>{{r.net20}}</td></tr>{% endfor %}</table>
-<h2>Same pair, multiple DEXes: where should you provide?</h2>
-{% for c in cmp %}<h3>{{c.pair}}</h3><table><tr><th>DEX</th><th>TVL $</th><th>Vol 24h $</th><th>Fee APR %</th></tr>
-{% for p in c.pools %}<tr class="{{'best' if p.fee_apr == c.pools|map(attribute='fee_apr')|max}}"><td>{{p.dex}}</td>
-<td class=num>{{"{:,.0f}".format(p.tvl)}}</td><td class=num>{{"{:,.0f}".format(p.vol24)}}</td>
-<td class=num>{{p.fee_apr}}</td></tr>{% endfor %}</table>{% endfor %}
-<div class=sub style=margin-top:24px>Data: Coingecko onchain API (pro). IL = constant-product floor 2·√r/(1+r)−1. Fee tiers: pool-name tier if shown, else per-DEX defaults (documented in README). Not financial advice.</div>
-</body></html>"""
+<div class=sub>Solana LP position simulator: fee income vs impermanent loss</div>
+<div class=attr>Onchain data powered by <a href="https://www.coingecko.com/en/api">Coingecko API</a> · Long Tail Hackathon</div>
+
+<div class=card>
+<h2 style="margin-top:0;font-size:18px">Simulate your position</h2>
+<div class=sim>
+<div><label>Pool</label><select id=poolSel></select></div>
+<div><label>Position size (USD)</label><input type=number id=amt value=10000 min=1></div>
+<div><label>Holding period (days)</label><input type=number id=days value=30 min=0 max=365></div>
+<div><button onclick=recalc()>Simulate</button></div>
+</div>
+<label>Price move of token A vs B: <b id=mvLbl style="color:var(--grn)">+20%</b></label>
+<input type=range class=slider id=mv min=-50 max=100 value=20 step=1 oninput="recalc()">
+<div class=slbl><span>-50%</span><span>0%</span><span>+100%</span></div>
+<div class=hero id=hero></div>
+<svg id=curve viewBox="0 0 600 180" style="width:100%;background:#05202f;border:1px solid var(--bd);border-radius:8px"></svg>
+<div style="font-size:11px;color:var(--dim);margin-top:4px">Net P&amp;L over holding period vs price move (fee income accumulates, IL follows the constant-product curve)</div>
+</div>
+
+<div class=card>
+<h2 style="margin-top:0;font-size:18px">Top pools by fee APR <a href="/api/pools.csv" style="float:right;font-size:12px;color:var(--grn)">Download CSV</a></h2>
+<table><tr><th>Pool</th><th>DEX</th><th>TVL $</th><th>Vol 24h $</th><th>Fee %</th><th>Fee APR %</th><th>IL h24 %</th><th>Net h24 %</th></tr><tbody id=tbody></tbody></table>
+</div>
+
+<div class=card>
+<h2 style="margin-top:0;font-size:18px">Same pair, multiple DEXes: where should you provide?</h2>
+<div id=cmp></div>
+</div>
+<div class=sub style=font-size:11px>IL = constant-product floor 2·√r/(1+r)−1. Fee tiers: pool-name tier if shown, else per-DEX defaults (see README). Estimates only, not financial advice.</div>
+</div>
+<script>
+let POOLS=[];
+async function init(){
+  const d = await (await fetch('/api/pools')).json();
+  POOLS = d.rows;
+  const sel = document.getElementById('poolSel');
+  sel.innerHTML = d.rows.slice(0,40).map((r,i)=>`<option value=${i}>${r.name} · ${r.dex} · APR ${r.fee_apr}%</option>`).join('');
+  document.getElementById('tbody').innerHTML = d.rows.slice(0,40).map(r=>`<tr><td>${r.name}</td><td><span class=tag>${r.dex}</span></td>
+    <td class=num>${fmt(r.tvl)}</td><td class=num>${fmt(r.vol24)}</td><td class=num>${r.fee_rate}</td>
+    <td class=num>${r.fee_apr}</td><td class="num ${r.il_real<0?'neg':'pos'}">${r.il_real}</td><td class="num ${r.net<0?'neg':'pos'}">${r.net}</td></tr>`).join('');
+  document.getElementById('cmp').innerHTML = d.comparisons.slice(0,5).map(c=>`<h3 style="font-size:15px">${c.pair}</h3>
+    <table><tr><th>DEX</th><th>TVL $</th><th>Vol 24h $</th><th>Fee APR %</th></tr>${c.pools.map(p=>
+    `<tr class="${p.fee_apr===Math.max(...c.pools.map(x=>x.fee_apr))?'best':''}"><td>${p.dex}</td><td class=num>${fmt(p.tvl)}</td><td class=num>${fmt(p.vol24)}</td><td class=num>${p.fee_apr}</td></tr>`).join('')}</table>`).join('');
+  recalc();
+}
+function fmt(n){return n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).toFixed(1)+'K':n.toFixed(0)}
+function recalc(){
+  const r = POOLS[+document.getElementById('poolSel').value||0]; if(!r)return;
+  const amt = +document.getElementById('amt').value||0, days = +document.getElementById('days').value||0;
+  const mv = +document.getElementById('mv').value;
+  document.getElementById('mvLbl').textContent = (mv>=0?'+':'')+mv+'%';
+  const rr = 1+mv/100;
+  const il = (2*Math.sqrt(Math.max(rr,1e-6))/(1+Math.max(rr,1e-6))-1);
+  const feeDaily = r.tvl>0 ? r.vol24*(r.fee_rate/100)/r.tvl*amt : 0;
+  const fee = feeDaily*days, ilUsd = amt*il, net = fee+ilUsd;
+  const h = document.getElementById('hero');
+  h.innerHTML = `<div class=hn><div class="v ${fee>0?'pos':''}">$${feeDaily.toFixed(2)}</div><div class=l>Fee income / day</div></div>
+    <div class=hn><div class="v">${(r.fee_rate).toFixed(2)}%</div><div class=l>Pool fee tier</div></div>
+    <div class="hn"><div class="v ${ilUsd<0?'neg':'pos'}">${(il*100).toFixed(2)}%</div><div class=l>Impermanent loss @ ${mv>=0?'+':''}${mv}%</div></div>
+    <div class="hn"><div class="v ${net<0?'neg':'pos'}">$${net.toFixed(0)}</div><div class=l>Net P&L in ${days} days</div></div>`;
+  const pts=[]; for(let m=-50;m<=100;m+=5){const rr2=1+m/100;const il2=2*Math.sqrt(Math.max(rr2,1e-6))/(1+Math.max(rr2,1e-6))-1;pts.push([m,(feeDaily*days+amt*il2)/(amt||1)*100])}
+  const X=m=>(m+50)/150*560+20, Y=p=>170-Math.max(0,Math.min(p,100))/110*150;
+  const path=pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join(' ');
+  document.getElementById('curve').innerHTML = `<line x1="20" y1="${Y(0)}" x2="580" y2="${Y(0)}" stroke="#1c3a4d"/><path d="${path}" fill="none" stroke="#1aad6e" stroke-width="2.5"/><circle cx="${X(mv)}" cy="${Y((net/(amt||1))*100).toFixed(1)}" r="5" fill="#eaecef"/><text x="${X(mv)}" y="${Y((net/(amt||1))*100)-10}" fill="#eaecef" font-size="11" text-anchor="middle">${mv>=0?'+':''}${mv}%</text><text x="30" y="20" fill="#76839a" font-size="11">Net % of position</text>`;
+}
+init();
+</script></body></html>"""
 
 app = Flask(__name__)
 @app.route("/")
 def index():
-    rows, cmp = load_pools()
-    return render_template_string(TPL, rows=rows, cmp=cmp)
+    return render_template_string(TPL)
+
 @app.route("/api/pools")
 def api_pools():
-    rows, cmp = load_pools()
-    return jsonify({"rows":rows,"comparisons":cmp})
+    rows, cmps = load_pools()
+    return jsonify({"rows":rows[:80],"comparisons":cmps[:8]})
+
+@app.route("/api/pools.csv")
+def pools_csv():
+    rows, _ = load_pools()
+    out = io.StringIO()
+    w = csv.writer(out)
+    w.writerow(["pool","dex","pair","tvl_usd","volume24h_usd","fee_tier_pct","fee24h_usd","fee_apr_pct","price_change24h_pct","il_real_pct","net_h24_pct","address"])
+    for r in rows: w.writerow([r["name"],r["dex"],r["pair"],r["tvl"],r["vol24"],r["fee_rate"],round(r["fee24"],2),r["fee_apr"],r["price_change"],r["il_real"],r["net"],r["address"]])
+    return Response(out.getvalue(), mimetype="text/csv", headers={"Content-Disposition":"attachment;filename=gecko_lp_pools.csv"})
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000)

@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf-8><title>Gecko LP Planner — Solana LP Position Planner</title>
+<!doctype html><html><head><meta charset=utf-8><title>Gecko LP Planner · Solana LP Position Planner</title>
 <style>
 body{background:#0d1117;color:#e6edf3;font-family:-apple-system,Segoe UI,Roboto,sans-serif;margin:0;padding:24px}
 h1{color:#58a6ff;margin:0 0 4px} .sub{color:#8b949e;margin-bottom:20px}
@@ -10,170 +10,162 @@ td{padding:7px 10px;border:1px solid #30363d;font-size:13px} tr:hover td{backgro
 .best{outline:1px solid #3fb950}
 </style></head><body><div style="background:#1f6feb;color:#fff;padding:8px 24px;font-size:13px">Static snapshot of live dashboard (refreshed regularly during the hackathon). Run locally with <code>python3 app.py</code> for live data.</div>
 <h1>Gecko LP Planner</h1>
-<div class=sub>Solana LP position planner — fee income vs impermanent loss, powered by Coingecko onchain data · Long Tail Hackathon</div>
+<div class=sub>Solana LP position planner: fee income vs impermanent loss, powered by Coingecko onchain data · Long Tail Hackathon</div>
 <h2>Top pools by fee APR (weighted by real TVL)</h2>
 <table><tr><th>Pool</th><th>DEX</th><th>TVL $</th><th>Vol 24h $</th><th>Fee %</th><th>Fee APR %</th><th>IL h24 real %</th><th>Net h24 %</th><th>IL @+20% %</th><th>Net @+20 %</th></tr>
 <tr><td>Jordglob / SOL</td><td><span class=tag>PumpSwap</span></td>
-<td class=num>23,668</td><td class=num>3,427,356</td>
-<td class=num>0.25</td><td class=num>13214.1</td>
-<td class=num class="neg">-14.82</td>
-<td class=num>13199.3</td><td class=num class=neg>-0.41</td><td class=num>13213.7</td></tr><tr><td>STRK / USDC</td><td><span class=tag>Raydium (CLMM)</span></td>
-<td class=num>26,348</td><td class=num>1,764,068</td>
-<td class=num>0.25</td><td class=num>6109.5</td>
+<td class=num>21,906</td><td class=num>3,451,829</td>
+<td class=num>0.25</td><td class=num>14378.5</td>
+<td class=num class="neg">-11.71</td>
+<td class=num>14366.8</td><td class=num class=neg>-0.41</td><td class=num>14378.1</td></tr><tr><td>STRK / USDC</td><td><span class=tag>Raydium (CLMM)</span></td>
+<td class=num>29,016</td><td class=num>1,725,419</td>
+<td class=num>0.25</td><td class=num>5426.1</td>
+<td class=num class="neg">-0.12</td>
+<td class=num>5425.9</td><td class=num class=neg>-0.41</td><td class=num>5425.6</td></tr><tr><td>SOL / USDC</td><td><span class=tag>Orca</span></td>
+<td class=num>26,839</td><td class=num>995,269</td>
+<td class=num>0.3</td><td class=num>4060.6</td>
 <td class=num class="neg">-0.02</td>
-<td class=num>6109.5</td><td class=num class=neg>-0.41</td><td class=num>6109.1</td></tr><tr><td>STRK / USDC</td><td><span class=tag>Meteora</span></td>
-<td class=num>71,966</td><td class=num>5,883,419</td>
-<td class=num>0.15</td><td class=num>4475.9</td>
-<td class=num class="neg">-0.02</td>
-<td class=num>4475.9</td><td class=num class=neg>-0.41</td><td class=num>4475.5</td></tr><tr><td>SOL / USDC</td><td><span class=tag>Orca</span></td>
-<td class=num>26,737</td><td class=num>1,145,611</td>
-<td class=num>0.3</td><td class=num>4691.9</td>
-<td class=num class="pos">-0.0</td>
-<td class=num>4691.9</td><td class=num class=neg>-0.41</td><td class=num>4691.5</td></tr><tr><td>STONK / USDC</td><td><span class=tag>Orca</span></td>
-<td class=num>64,877</td><td class=num>2,144,366</td>
-<td class=num>0.3</td><td class=num>3619.3</td>
-<td class=num class="neg">-0.02</td>
-<td class=num>3619.3</td><td class=num class=neg>-0.41</td><td class=num>3618.9</td></tr><tr><td>ANT / USDC</td><td><span class=tag>Meteora</span></td>
-<td class=num>637,721</td><td class=num>31,339,340</td>
-<td class=num>0.15</td><td class=num>2690.6</td>
-<td class=num class="pos">-0.0</td>
-<td class=num>2690.6</td><td class=num class=neg>-0.41</td><td class=num>2690.1</td></tr><tr><td>cbBTC / WBTC</td><td><span class=tag>Orca</span></td>
-<td class=num>1,013,505</td><td class=num>19,241,527</td>
-<td class=num>0.3</td><td class=num>2078.9</td>
+<td class=num>4060.6</td><td class=num class=neg>-0.41</td><td class=num>4060.2</td></tr><tr><td>STRK / USDC</td><td><span class=tag>Meteora</span></td>
+<td class=num>90,657</td><td class=num>5,913,638</td>
+<td class=num>0.15</td><td class=num>3571.4</td>
 <td class=num class="neg">-0.11</td>
-<td class=num>2078.8</td><td class=num class=neg>-0.41</td><td class=num>2078.5</td></tr><tr><td>SOL / USDC</td><td><span class=tag>Pancakeswap V3 (Solana)</span></td>
-<td class=num>1,355,833</td><td class=num>28,026,750</td>
-<td class=num>0.25</td><td class=num>1886.3</td>
+<td class=num>3571.3</td><td class=num class=neg>-0.41</td><td class=num>3571.0</td></tr><tr><td>ANT / USDC</td><td><span class=tag>Meteora</span></td>
+<td class=num>577,576</td><td class=num>31,182,626</td>
+<td class=num>0.15</td><td class=num>2955.9</td>
 <td class=num class="pos">-0.0</td>
-<td class=num>1886.2</td><td class=num class=neg>-0.41</td><td class=num>1885.8</td></tr><tr><td>MARS / SOL</td><td><span class=tag>PumpSwap</span></td>
-<td class=num>29,671</td><td class=num>818,037</td>
-<td class=num>0.25</td><td class=num>2515.7</td>
-<td class=num class="neg">-25.17</td>
-<td class=num>2490.6</td><td class=num class=neg>-0.41</td><td class=num>2515.3</td></tr><tr><td>SOL / USDC</td><td><span class=tag>Orca</span></td>
-<td class=num>17,398,371</td><td class=num>233,820,047</td>
-<td class=num>0.3</td><td class=num>1471.6</td>
+<td class=num>2955.9</td><td class=num class=neg>-0.41</td><td class=num>2955.5</td></tr><tr><td>STONK / USDC</td><td><span class=tag>Orca</span></td>
+<td class=num>67,154</td><td class=num>2,089,250</td>
+<td class=num>0.3</td><td class=num>3406.7</td>
 <td class=num class="pos">-0.0</td>
-<td class=num>1471.6</td><td class=num class=neg>-0.41</td><td class=num>1471.2</td></tr><tr><td>cbBTC / USDC</td><td><span class=tag>Orca</span></td>
-<td class=num>3,168,179</td><td class=num>42,509,142</td>
-<td class=num>0.3</td><td class=num>1469.2</td>
-<td class=num class="neg">-0.1</td>
-<td class=num>1469.1</td><td class=num class=neg>-0.41</td><td class=num>1468.8</td></tr><tr><td>QEPE / SOL</td><td><span class=tag>PumpSwap</span></td>
-<td class=num>132,006</td><td class=num>2,337,034</td>
-<td class=num>0.25</td><td class=num>1615.5</td>
-<td class=num class="neg">-46.75</td>
-<td class=num>1568.7</td><td class=num class=neg>-0.41</td><td class=num>1615.1</td></tr><tr><td>QI / SOL</td><td><span class=tag>PumpSwap</span></td>
-<td class=num>103,944</td><td class=num>1,782,585</td>
-<td class=num>0.25</td><td class=num>1564.9</td>
-<td class=num class="neg">-56.46</td>
-<td class=num>1508.4</td><td class=num class=neg>-0.41</td><td class=num>1564.5</td></tr><tr><td>WBTC / SOL</td><td><span class=tag>Orca</span></td>
-<td class=num>1,280,282</td><td class=num>14,476,146</td>
-<td class=num>0.3</td><td class=num>1238.1</td>
-<td class=num class="neg">-0.11</td>
-<td class=num>1238.0</td><td class=num class=neg>-0.41</td><td class=num>1237.7</td></tr><tr><td>ZEC / USDC</td><td><span class=tag>Orca</span></td>
-<td class=num>3,100,482</td><td class=num>30,984,568</td>
-<td class=num>0.3</td><td class=num>1094.3</td>
-<td class=num class="neg">-0.57</td>
-<td class=num>1093.7</td><td class=num class=neg>-0.41</td><td class=num>1093.9</td></tr><tr><td>USDT / USDC</td><td><span class=tag>Byreal</span></td>
-<td class=num>1,082,657</td><td class=num>11,571,622</td>
-<td class=num>0.25</td><td class=num>975.3</td>
-<td class=num class="pos">-0.0</td>
-<td class=num>975.3</td><td class=num class=neg>-0.41</td><td class=num>974.9</td></tr><tr><td>SOL / USDC</td><td><span class=tag>Raydium (CLMM)</span></td>
-<td class=num>252,996</td><td class=num>2,984,329</td>
-<td class=num>0.25</td><td class=num>1076.4</td>
-<td class=num class="pos">-0.0</td>
-<td class=num>1076.4</td><td class=num class=neg>-0.41</td><td class=num>1076.0</td></tr><tr><td>SOL / USDC</td><td><span class=tag>Meteora</span></td>
-<td class=num>158,486</td><td class=num>3,167,344</td>
-<td class=num>0.15</td><td class=num>1094.2</td>
-<td class=num class="pos">-0.0</td>
-<td class=num>1094.2</td><td class=num class=neg>-0.41</td><td class=num>1093.8</td></tr><tr><td>SOL / USD1</td><td><span class=tag>Byreal</span></td>
-<td class=num>25,300</td><td class=num>354,585</td>
-<td class=num>0.25</td><td class=num>1278.9</td>
-<td class=num class="pos">-0.0</td>
-<td class=num>1278.9</td><td class=num class=neg>-0.41</td><td class=num>1278.5</td></tr><tr><td>ZEC / SOL</td><td><span class=tag>Orca</span></td>
-<td class=num>3,477,290</td><td class=num>26,040,193</td>
-<td class=num>0.3</td><td class=num>820.0</td>
-<td class=num class="neg">-0.54</td>
-<td class=num>819.5</td><td class=num class=neg>-0.41</td><td class=num>819.6</td></tr><tr><td>SOL / USDC</td><td><span class=tag>Raydium (CLMM)</span></td>
-<td class=num>5,245,040</td><td class=num>44,640,699</td>
-<td class=num>0.25</td><td class=num>776.6</td>
-<td class=num class="pos">-0.0</td>
-<td class=num>776.6</td><td class=num class=neg>-0.41</td><td class=num>776.2</td></tr><tr><td>SOL / USDC</td><td><span class=tag>Orca</span></td>
-<td class=num>113,419</td><td class=num>908,084</td>
-<td class=num>0.3</td><td class=num>876.7</td>
-<td class=num class="pos">-0.0</td>
-<td class=num>876.7</td><td class=num class=neg>-0.41</td><td class=num>876.3</td></tr><tr><td>BIRB / USDC</td><td><span class=tag>Raydium (CLMM)</span></td>
-<td class=num>1,459,464</td><td class=num>3,273,203</td>
-<td class=num>0.25</td><td class=num>204.7</td>
+<td class=num>3406.7</td><td class=num class=neg>-0.41</td><td class=num>3406.3</td></tr><tr><td>QEPE / SOL</td><td><span class=tag>PumpSwap</span></td>
+<td class=num>117,837</td><td class=num>2,788,983</td>
+<td class=num>0.25</td><td class=num>2159.7</td>
+<td class=num class="neg">-38.7</td>
+<td class=num>2121.0</td><td class=num class=neg>-0.41</td><td class=num>2159.3</td></tr><tr><td>SOL / USDC</td><td><span class=tag>Pancakeswap V3 (Solana)</span></td>
+<td class=num>1,365,233</td><td class=num>26,532,664</td>
+<td class=num>0.25</td><td class=num>1773.4</td>
 <td class=num class="neg">-0.02</td>
-<td class=num>204.6</td><td class=num class=neg>-0.41</td><td class=num>204.2</td></tr><tr><td>FUNNY / SOL</td><td><span class=tag>PumpSwap</span></td>
-<td class=num>31,196</td><td class=num>73,183</td>
-<td class=num>0.25</td><td class=num>214.1</td>
-<td class=num class="neg">-1.37</td>
-<td class=num>212.7</td><td class=num class=neg>-0.41</td><td class=num>213.7</td></tr><tr><td>VIDA / SOL</td><td><span class=tag>PumpSwap</span></td>
-<td class=num>1,617,855</td><td class=num>1,419,260</td>
-<td class=num>0.25</td><td class=num>80.0</td>
-<td class=num class="neg">-4.67</td>
-<td class=num>75.4</td><td class=num class=neg>-0.41</td><td class=num>79.6</td></tr><tr><td>Chadmas / SOL</td><td><span class=tag>PumpSwap</span></td>
-<td class=num>32,268</td><td class=num>33,978</td>
-<td class=num>0.25</td><td class=num>96.1</td>
-<td class=num class="neg">-0.03</td>
-<td class=num>96.1</td><td class=num class=neg>-0.41</td><td class=num>95.7</td></tr><tr><td>ACR / SOL</td><td><span class=tag>PumpSwap</span></td>
-<td class=num>4,578,843</td><td class=num>2,388,176</td>
-<td class=num>0.25</td><td class=num>47.6</td>
+<td class=num>1773.4</td><td class=num class=neg>-0.41</td><td class=num>1773.0</td></tr><tr><td>SOL / USDC</td><td><span class=tag>Orca</span></td>
+<td class=num>17,560,185</td><td class=num>220,640,335</td>
+<td class=num>0.3</td><td class=num>1375.8</td>
+<td class=num class="neg">-0.02</td>
+<td class=num>1375.8</td><td class=num class=neg>-0.41</td><td class=num>1375.4</td></tr><tr><td>cbBTC / USDC</td><td><span class=tag>Orca</span></td>
+<td class=num>3,175,559</td><td class=num>39,491,741</td>
+<td class=num>0.3</td><td class=num>1361.8</td>
+<td class=num class="neg">-0.01</td>
+<td class=num>1361.7</td><td class=num class=neg>-0.41</td><td class=num>1361.3</td></tr><tr><td>QI / SOL</td><td><span class=tag>PumpSwap</span></td>
+<td class=num>95,473</td><td class=num>1,841,146</td>
+<td class=num>0.25</td><td class=num>1759.7</td>
+<td class=num class="neg">-52.97</td>
+<td class=num>1706.7</td><td class=num class=neg>-0.41</td><td class=num>1759.3</td></tr><tr><td>ZEC / USDC</td><td><span class=tag>Orca</span></td>
+<td class=num>3,219,635</td><td class=num>31,399,793</td>
+<td class=num>0.3</td><td class=num>1067.9</td>
+<td class=num class="neg">-0.88</td>
+<td class=num>1067.0</td><td class=num class=neg>-0.41</td><td class=num>1067.5</td></tr><tr><td>WBTC / SOL</td><td><span class=tag>Orca</span></td>
+<td class=num>1,292,496</td><td class=num>13,058,799</td>
+<td class=num>0.3</td><td class=num>1106.3</td>
+<td class=num class="neg">-0.01</td>
+<td class=num>1106.3</td><td class=num class=neg>-0.41</td><td class=num>1105.9</td></tr><tr><td>USDT / USDC</td><td><span class=tag>Byreal</span></td>
+<td class=num>1,081,624</td><td class=num>11,726,851</td>
+<td class=num>0.25</td><td class=num>989.3</td>
+<td class=num class="pos">-0.0</td>
+<td class=num>989.3</td><td class=num class=neg>-0.41</td><td class=num>988.9</td></tr><tr><td>ZEC / SOL</td><td><span class=tag>Orca</span></td>
+<td class=num>3,588,010</td><td class=num>27,295,092</td>
+<td class=num>0.3</td><td class=num>833.0</td>
+<td class=num class="neg">-0.86</td>
+<td class=num>832.1</td><td class=num class=neg>-0.41</td><td class=num>832.6</td></tr><tr><td>SOL / USDC</td><td><span class=tag>Raydium (CLMM)</span></td>
+<td class=num>253,994</td><td class=num>2,785,422</td>
+<td class=num>0.25</td><td class=num>1000.7</td>
+<td class=num class="neg">-0.02</td>
+<td class=num>1000.7</td><td class=num class=neg>-0.41</td><td class=num>1000.3</td></tr><tr><td>SOL / USD1</td><td><span class=tag>Byreal</span></td>
+<td class=num>25,432</td><td class=num>330,729</td>
+<td class=num>0.25</td><td class=num>1186.7</td>
+<td class=num class="neg">-0.02</td>
+<td class=num>1186.6</td><td class=num class=neg>-0.41</td><td class=num>1186.3</td></tr><tr><td>SOL / USDC</td><td><span class=tag>Meteora</span></td>
+<td class=num>163,123</td><td class=num>2,897,913</td>
+<td class=num>0.15</td><td class=num>972.6</td>
+<td class=num class="neg">-0.02</td>
+<td class=num>972.6</td><td class=num class=neg>-0.41</td><td class=num>972.2</td></tr><tr><td>SOL / USDC</td><td><span class=tag>Raydium (CLMM)</span></td>
+<td class=num>5,288,532</td><td class=num>40,616,367</td>
+<td class=num>0.25</td><td class=num>700.8</td>
+<td class=num class="neg">-0.02</td>
+<td class=num>700.8</td><td class=num class=neg>-0.41</td><td class=num>700.4</td></tr><tr><td>SOL / USDC</td><td><span class=tag>Orca</span></td>
+<td class=num>113,982</td><td class=num>834,396</td>
+<td class=num>0.3</td><td class=num>801.6</td>
+<td class=num class="neg">-0.02</td>
+<td class=num>801.6</td><td class=num class=neg>-0.41</td><td class=num>801.2</td></tr><tr><td>BIRB / USDC</td><td><span class=tag>Raydium (CLMM)</span></td>
+<td class=num>1,466,484</td><td class=num>3,085,094</td>
+<td class=num>0.25</td><td class=num>192.0</td>
+<td class=num class="pos">-0.0</td>
+<td class=num>192.0</td><td class=num class=neg>-0.41</td><td class=num>191.6</td></tr><tr><td>FUNNY / SOL</td><td><span class=tag>PumpSwap</span></td>
+<td class=num>32,492</td><td class=num>73,207</td>
+<td class=num>0.25</td><td class=num>205.6</td>
+<td class=num class="neg">-1.21</td>
+<td class=num>204.4</td><td class=num class=neg>-0.41</td><td class=num>205.2</td></tr><tr><td>VIDA / SOL</td><td><span class=tag>PumpSwap</span></td>
+<td class=num>1,660,125</td><td class=num>1,490,791</td>
+<td class=num>0.25</td><td class=num>81.9</td>
+<td class=num class="neg">-5.35</td>
+<td class=num>76.6</td><td class=num class=neg>-0.41</td><td class=num>81.5</td></tr><tr><td>Chadmas / SOL</td><td><span class=tag>PumpSwap</span></td>
+<td class=num>32,399</td><td class=num>33,854</td>
+<td class=num>0.25</td><td class=num>95.3</td>
+<td class=num class="pos">-0.0</td>
+<td class=num>95.3</td><td class=num class=neg>-0.41</td><td class=num>94.9</td></tr><tr><td>ACR / SOL</td><td><span class=tag>PumpSwap</span></td>
+<td class=num>4,630,972</td><td class=num>2,398,394</td>
+<td class=num>0.25</td><td class=num>47.3</td>
 <td class=num class="neg">-99.49</td>
-<td class=num>-51.9</td><td class=num class=neg>-0.41</td><td class=num>47.2</td></tr><tr><td>ACR / SOL</td><td><span class=tag>PumpSwap</span></td>
-<td class=num>182,958</td><td class=num>109,369</td>
-<td class=num>0.25</td><td class=num>54.5</td>
+<td class=num>-52.2</td><td class=num class=neg>-0.41</td><td class=num>46.8</td></tr><tr><td>ACR / SOL</td><td><span class=tag>PumpSwap</span></td>
+<td class=num>185,361</td><td class=num>109,184</td>
+<td class=num>0.25</td><td class=num>53.7</td>
 <td class=num class="neg">-98.0</td>
-<td class=num>-43.5</td><td class=num class=neg>-0.41</td><td class=num>54.1</td></tr><tr><td>VIDA / SOL</td><td><span class=tag>PumpSwap</span></td>
-<td class=num>2,122,176</td><td class=num>1,025,435</td>
-<td class=num>0.25</td><td class=num>44.1</td>
-<td class=num class="neg">-0.69</td>
-<td class=num>43.4</td><td class=num class=neg>-0.41</td><td class=num>43.7</td></tr><tr><td>GOTF / SOL</td><td><span class=tag>PumpSwap</span></td>
-<td class=num>768,240</td><td class=num>214,612</td>
-<td class=num>0.25</td><td class=num>25.5</td>
-<td class=num class="neg">-2.31</td>
-<td class=num>23.2</td><td class=num class=neg>-0.41</td><td class=num>25.1</td></tr><tr><td>SOL / USDT 0.01%</td><td><span class=tag>Raydium (CLMM)</span></td>
-<td class=num>545,284</td><td class=num>3,674,808</td>
-<td class=num>0.01</td><td class=num>24.6</td>
-<td class=num class="pos">-0.0</td>
-<td class=num>24.6</td><td class=num class=neg>-0.41</td><td class=num>24.2</td></tr><tr><td>ABR / SOL</td><td><span class=tag>PumpSwap</span></td>
-<td class=num>115,248</td><td class=num>12,003</td>
-<td class=num>0.25</td><td class=num>9.5</td>
-<td class=num class="neg">-2.14</td>
-<td class=num>7.4</td><td class=num class=neg>-0.41</td><td class=num>9.1</td></tr><tr><td>SOL / USDC 0.01%</td><td><span class=tag>Raydium (CLMM)</span></td>
-<td class=num>306,694</td><td class=num>207,785</td>
-<td class=num>0.01</td><td class=num>2.5</td>
-<td class=num class="pos">-0.0</td>
-<td class=num>2.5</td><td class=num class=neg>-0.41</td><td class=num>2.1</td></tr></table>
-<h2>Same pair, multiple DEXes — where should you provide?</h2>
+<td class=num>-44.3</td><td class=num class=neg>-0.41</td><td class=num>53.3</td></tr><tr><td>VIDA / SOL</td><td><span class=tag>PumpSwap</span></td>
+<td class=num>2,150,758</td><td class=num>1,027,883</td>
+<td class=num>0.25</td><td class=num>43.6</td>
+<td class=num class="neg">-0.92</td>
+<td class=num>42.7</td><td class=num class=neg>-0.41</td><td class=num>43.2</td></tr><tr><td>GOTF / SOL</td><td><span class=tag>PumpSwap</span></td>
+<td class=num>785,221</td><td class=num>214,648</td>
+<td class=num>0.25</td><td class=num>24.9</td>
+<td class=num class="neg">-2.63</td>
+<td class=num>22.3</td><td class=num class=neg>-0.41</td><td class=num>24.5</td></tr><tr><td>SOL / USDT 0.01%</td><td><span class=tag>Raydium (CLMM)</span></td>
+<td class=num>549,070</td><td class=num>3,333,631</td>
+<td class=num>0.01</td><td class=num>22.2</td>
+<td class=num class="neg">-0.02</td>
+<td class=num>22.1</td><td class=num class=neg>-0.41</td><td class=num>21.7</td></tr><tr><td>ABR / SOL</td><td><span class=tag>PumpSwap</span></td>
+<td class=num>117,706</td><td class=num>12,028</td>
+<td class=num>0.25</td><td class=num>9.3</td>
+<td class=num class="neg">-2.47</td>
+<td class=num>6.9</td><td class=num class=neg>-0.41</td><td class=num>8.9</td></tr><tr><td>SOL / USDC 0.01%</td><td><span class=tag>Raydium (CLMM)</span></td>
+<td class=num>309,080</td><td class=num>194,872</td>
+<td class=num>0.01</td><td class=num>2.3</td>
+<td class=num class="neg">-0.02</td>
+<td class=num>2.3</td><td class=num class=neg>-0.41</td><td class=num>1.9</td></tr></table>
+<h2>Same pair, multiple DEXes: where should you provide?</h2>
 <h3>SOL/USDC</h3><table><tr><th>DEX</th><th>TVL $</th><th>Vol 24h $</th><th>Fee APR %</th></tr>
 <tr class=""><td>Orca</td>
-<td class=num>17,398,371</td><td class=num>233,820,047</td>
-<td class=num>1471.6</td></tr><tr class=""><td>Raydium (CLMM)</td>
-<td class=num>5,245,040</td><td class=num>44,640,699</td>
-<td class=num>776.6</td></tr><tr class=""><td>Pancakeswap V3 (Solana)</td>
-<td class=num>1,355,833</td><td class=num>28,026,750</td>
-<td class=num>1886.3</td></tr><tr class=""><td>Raydium (CLMM)</td>
-<td class=num>306,694</td><td class=num>207,785</td>
-<td class=num>2.5</td></tr><tr class=""><td>Raydium (CLMM)</td>
-<td class=num>252,996</td><td class=num>2,984,329</td>
-<td class=num>1076.4</td></tr><tr class=""><td>Meteora</td>
-<td class=num>158,486</td><td class=num>3,167,344</td>
-<td class=num>1094.2</td></tr><tr class=""><td>Orca</td>
-<td class=num>113,419</td><td class=num>908,084</td>
-<td class=num>876.7</td></tr><tr class="best"><td>Orca</td>
-<td class=num>26,737</td><td class=num>1,145,611</td>
-<td class=num>4691.9</td></tr></table><h3>ACR/SOL</h3><table><tr><th>DEX</th><th>TVL $</th><th>Vol 24h $</th><th>Fee APR %</th></tr>
+<td class=num>17,560,185</td><td class=num>220,640,335</td>
+<td class=num>1375.8</td></tr><tr class=""><td>Raydium (CLMM)</td>
+<td class=num>5,288,532</td><td class=num>40,616,367</td>
+<td class=num>700.8</td></tr><tr class=""><td>Pancakeswap V3 (Solana)</td>
+<td class=num>1,365,233</td><td class=num>26,532,664</td>
+<td class=num>1773.4</td></tr><tr class=""><td>Raydium (CLMM)</td>
+<td class=num>309,080</td><td class=num>194,872</td>
+<td class=num>2.3</td></tr><tr class=""><td>Raydium (CLMM)</td>
+<td class=num>253,994</td><td class=num>2,785,422</td>
+<td class=num>1000.7</td></tr><tr class=""><td>Meteora</td>
+<td class=num>163,123</td><td class=num>2,897,913</td>
+<td class=num>972.6</td></tr><tr class=""><td>Orca</td>
+<td class=num>113,982</td><td class=num>834,396</td>
+<td class=num>801.6</td></tr><tr class="best"><td>Orca</td>
+<td class=num>26,839</td><td class=num>995,269</td>
+<td class=num>4060.6</td></tr></table><h3>ACR/SOL</h3><table><tr><th>DEX</th><th>TVL $</th><th>Vol 24h $</th><th>Fee APR %</th></tr>
 <tr class=""><td>PumpSwap</td>
-<td class=num>4,578,843</td><td class=num>2,388,176</td>
-<td class=num>47.6</td></tr><tr class="best"><td>PumpSwap</td>
-<td class=num>182,958</td><td class=num>109,369</td>
-<td class=num>54.5</td></tr></table><h3>SOL/VIDA</h3><table><tr><th>DEX</th><th>TVL $</th><th>Vol 24h $</th><th>Fee APR %</th></tr>
+<td class=num>4,630,972</td><td class=num>2,398,394</td>
+<td class=num>47.3</td></tr><tr class="best"><td>PumpSwap</td>
+<td class=num>185,361</td><td class=num>109,184</td>
+<td class=num>53.7</td></tr></table><h3>SOL/VIDA</h3><table><tr><th>DEX</th><th>TVL $</th><th>Vol 24h $</th><th>Fee APR %</th></tr>
 <tr class=""><td>PumpSwap</td>
-<td class=num>2,122,176</td><td class=num>1,025,435</td>
-<td class=num>44.1</td></tr><tr class="best"><td>PumpSwap</td>
-<td class=num>1,617,855</td><td class=num>1,419,260</td>
-<td class=num>80.0</td></tr></table>
+<td class=num>2,150,758</td><td class=num>1,027,883</td>
+<td class=num>43.6</td></tr><tr class="best"><td>PumpSwap</td>
+<td class=num>1,660,125</td><td class=num>1,490,791</td>
+<td class=num>81.9</td></tr></table>
 <div class=sub style=margin-top:24px>Data: Coingecko onchain API (pro). IL = constant-product floor 2·√r/(1+r)−1. Fee tiers: pool-name tier if shown, else per-DEX defaults (documented in README). Not financial advice.</div>
 </body></html>

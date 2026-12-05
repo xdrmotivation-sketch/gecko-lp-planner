@@ -141,7 +141,7 @@ input[type=number]{appearance:textfield}
 <div class=slbl><span>-50%</span><span>0%</span><span>+100%</span></div>
 <div class=hero id=hero></div>
 <div style="height:260px;background:#05202f;border:1px solid var(--bd);border-radius:8px;padding:8px"><canvas id="curve"></canvas></div>
-<div style="font-size:11px;color:var(--dim);margin-top:4px">Net P&amp;L over holding period vs price move (fee income accumulates, IL follows the constant-product curve)</div>
+<div style="font-size:11px;color:var(--dim);margin-top:4px">Net P&amp;L (green: fee income minus impermanent loss) vs Fee only (yellow dashed: income if price never moved). X-axis shows the ending price of the base token with % move. Hover for exact values.</div>
 </div>
 
 <div class=card>
@@ -189,27 +189,36 @@ function recalc(){
     <div class="hn"><div class="v">${r.real_apr}%</div><div class=l>Est. fee APR (gross ${r.fee_apr}%)</div></div>
     <div class="hn"><div class="v ${ilUsd<0?'neg':'pos'}">${(il*100).toFixed(2)}%</div><div class=l>Impermanent loss @ ${mv>=0?'+':''}${mv}%</div></div>
     <div class="hn"><div class="v ${net<0?'neg':'pos'}">$${net.toFixed(0)}</div><div class=l>Net P&L in ${days} days</div></div>`;
-  // Chart.js: net P&L vs price move
-  const pts=[]; for(let m=-50;m<=100;m+=2){const rr2=1+m/100;const il2=2*Math.sqrt(Math.max(rr2,1e-6))/(1+Math.max(rr2,1e-6))-1;pts.push((feeDailyR*days+amt*il2)/(amt||1)*100)}
+  // Chart.js: dua garis (Fee only vs Net) + X-axis harga real
+  const basePx = r.base_price || 0;
+  const pts=[], feePts=[];
+  for(let m=-50;m<=100;m+=2){
+    const rr2=1+m/100; const il2=2*Math.sqrt(Math.max(rr2,1e-6))/(1+Math.max(rr2,1e-6))-1;
+    feePts.push(feeDailyR*days/(amt||1)*100);
+    pts.push((feeDailyR*days+amt*il2)/(amt||1)*100);
+  }
   const grad = ctx.createLinearGradient(0,0,0,240);
   grad.addColorStop(0,'rgba(26,173,110,0.35)'); grad.addColorStop(1,'rgba(26,173,110,0.02)');
-  const labels = pts.map((_,i)=>(-50+i*2)+'%');
+  // label X: harga akhir token base (real $) + % move
+  const fmtPx = v => v>=1000 ? '$'+(v/1000).toFixed(1)+'k' : '$'+v.toFixed(2);
+  const labels = pts.map((_,i)=>{const m=-50+i*2; const px=basePx*(1+m/100); return (basePx? fmtPx(px)+' ':'')+m+'%';});
   if(!window.__ilChart){
     window.__ilChart = new Chart(ctx, {
       type:'line',
-      data:{labels:labels, datasets:[{label:'Net P&L %',data:pts,borderColor:'#1aad6e',borderWidth:2.5,fill:true,backgroundColor:grad,tension:0.35,pointRadius:0,pointHitRadius:12}]},
+      data:{labels:labels, datasets:[{label:'Net P&L %',data:pts,borderColor:'#1aad6e',borderWidth:2.5,fill:true,backgroundColor:grad,tension:0.35,pointRadius:0,pointHitRadius:12},{label:'Fee only',data:feePts,borderColor:'#f0b90b',borderWidth:2,borderDash:[6,4],fill:false,tension:0,pointRadius:0,pointHitRadius:12}]},
       options:{responsive:true,maintainAspectRatio:false,
       scales:{
         x:{grid:{color:'rgba(28,58,77,0.6)'},ticks:{color:'#76839a',maxTicksLimit:8,font:{size:10}},title:{display:true,text:'Price move',color:'#76839a',font:{size:11}}},
         y:{grid:{color:'rgba(28,58,77,0.6)'},ticks:{color:'#76839a',font:{size:10},callback:v=>v.toFixed(0)+'%'},title:{display:true,text:'Net % of position',color:'#76839a',font:{size:11}}}
       },
-      plugins:{legend:{display:false},
-          tooltip:{backgroundColor:'#0d2d3f',borderColor:'#1c3a4d',borderWidth:1,callbacks:{label:c=>' Net: '+c.parsed.y.toFixed(2)+'% of position'}}}
+      plugins:{legend:{display:true,labels:{color:'#76839a',font:{size:11},boxWidth:20}},
+          tooltip:{backgroundColor:'#0d2d3f',borderColor:'#1c3a4d',borderWidth:1,callbacks:{label:c=>' '+c.dataset.label+': '+c.parsed.y.toFixed(2)+'% of position'}}}
       }
     });
   } else {
     window.__ilChart.data.labels = labels;
     window.__ilChart.data.datasets[0].data = pts;
+    window.__ilChart.data.datasets[1].data = feePts;
   }
   const mvIdx = Math.max(0, Math.min(pts.length-1, Math.round((mv+50)/2)));
   window.__ilChart.setActiveElements([{datasetIndex:0,index:mvIdx}]);

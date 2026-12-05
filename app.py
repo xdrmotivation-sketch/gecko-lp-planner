@@ -191,22 +191,26 @@ function recalc(){
     <div class="hn"><div class="v ${net<0?'neg':'pos'}">$${net.toFixed(0)}</div><div class=l>Net P&L in ${days} days</div></div>`;
   // Chart.js: net P&L vs price move
   const pts=[]; for(let m=-50;m<=100;m+=2){const rr2=1+m/100;const il2=2*Math.sqrt(Math.max(rr2,1e-6))/(1+Math.max(rr2,1e-6))-1;pts.push((feeDailyR*days+amt*il2)/(amt||1)*100)}
-  if(window.__ilChart){ window.__ilChart.destroy(); }
   const grad = ctx.createLinearGradient(0,0,0,240);
   grad.addColorStop(0,'rgba(26,173,110,0.35)'); grad.addColorStop(1,'rgba(26,173,110,0.02)');
-  window.__ilChart = new Chart(ctx, {
-    type:'line',
-    data:{labels:pts.map((_,i)=>(-50+i*2)+'%'),
-      datasets:[{label:'Net P&L %',data:pts,borderColor:'#1aad6e',borderWidth:2.5,fill:true,backgroundColor:grad,tension:0.35,pointRadius:0,pointHitRadius:12}]},
-    options:{responsive:true,maintainAspectRatio:false,
+  const labels = pts.map((_,i)=>(-50+i*2)+'%');
+  if(!window.__ilChart){
+    window.__ilChart = new Chart(ctx, {
+      type:'line',
+      data:{labels:labels, datasets:[{label:'Net P&L %',data:pts,borderColor:'#1aad6e',borderWidth:2.5,fill:true,backgroundColor:grad,tension:0.35,pointRadius:0,pointHitRadius:12}]},
+      options:{responsive:true,maintainAspectRatio:false,
       scales:{
         x:{grid:{color:'rgba(28,58,77,0.6)'},ticks:{color:'#76839a',maxTicksLimit:8,font:{size:10}},title:{display:true,text:'Price move',color:'#76839a',font:{size:11}}},
         y:{grid:{color:'rgba(28,58,77,0.6)'},ticks:{color:'#76839a',font:{size:10},callback:v=>v.toFixed(0)+'%'},title:{display:true,text:'Net % of position',color:'#76839a',font:{size:11}}}
       },
       plugins:{legend:{display:false},
-        tooltip:{backgroundColor:'#0d2d3f',borderColor:'#1c3a4d',borderWidth:1,callbacks:{label:c=>' Net: '+c.parsed.y.toFixed(2)+'% of position'}}}
-    }
-  });
+          tooltip:{backgroundColor:'#0d2d3f',borderColor:'#1c3a4d',borderWidth:1,callbacks:{label:c=>' Net: '+c.parsed.y.toFixed(2)+'% of position'}}}
+      }
+    });
+  } else {
+    window.__ilChart.data.labels = labels;
+    window.__ilChart.data.datasets[0].data = pts;
+  }
   const mvIdx = Math.max(0, Math.min(pts.length-1, Math.round((mv+50)/2)));
   window.__ilChart.setActiveElements([{datasetIndex:0,index:mvIdx}]);
   window.__ilChart.tooltip.setActiveElements([{datasetIndex:0,index:mvIdx}],{x:0,y:0});

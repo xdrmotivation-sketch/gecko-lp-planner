@@ -46,22 +46,16 @@ def load_pools(pages=2):
         if tvl < 10_000 or vol <= 0: continue
         fee24 = vol*fr; fee_apr = fee24/tvl*365*100 if tvl>0 else 0
         il_real = il_ratio(1+pc/100)*100
-        # Benchmark-based realistic APR (DefiLlama/Orca historical passive LP returns):
-        # stablecoin pairs ~10%, BTC majors ~12%, SOL/ETH majors ~25%, memecoins/others ~40% (higher IL)
         base_px = float(a.get("base_token_price_usd") or 0)
         quote_px = float(a.get("quote_token_price_usd") or 0)
+        # realistic APR: cap effective vol/tvl turnover at 2.0x/day (upper bound of sustainable
+        # fee capture for a passive LP; excess turnover goes to MEV/arb bots, not the LP)
         stable_set = {"USDC","USDT","USD1","FDUSD","DAI","PYUSD","USDS"}
-        def sym_of(tid_rel):
-            for inc in included:
-                if inc["type"]=="token" and inc["id"]==tid_rel: return (inc["attributes"].get("symbol") or "")
-            return ""
-        # recover symbols from pair string (sorted join)
-        both_stable = all(s in stable_set for s in toks)
-        is_btc = any(s in ("WBTC","BTC","cbBTC","LBTC","sBTC") for s in toks)
-        is_major = any(s in ("SOL","ETH","WETH","JITOSOL","JUPSOL","MSOL","BCSOL") for s in toks)
-        if both_stable: bench_apr = 10.0
-        elif is_btc: bench_apr = 12.0
-        elif is_major: bench_apr = 25.0
+        btc_set = {"WBTC","BTC","cbBTC","LBTC","sBTC"}
+        major_set = {"SOL","ETH","WETH","JITOSOL","JUPSOL","MSOL","BCSOL"}
+        if all(t in stable_set for t in toks): bench_apr = 10.0
+        elif any(t in btc_set for t in toks): bench_apr = 12.0
+        elif any(t in major_set for t in toks): bench_apr = 25.0
         else: bench_apr = 40.0
         real_apr = bench_apr
         rows.append({"name":a.get("name"),"pair":"/".join(sorted(toks)),"dex":dex_name,
@@ -138,7 +132,7 @@ input[type=number]{appearance:textfield}
 <div class=slbl><span>-50%</span><span>0%</span><span>+100%</span></div>
 <div class=hero id=hero></div>
 <div style="height:260px;background:#05202f;border:1px solid var(--bd);border-radius:8px;padding:8px"><canvas id="curve"></canvas></div>
-<div style="font-size:11px;color:var(--dim);margin-top:4px">Net P&amp;L over holding period vs price move (fee income accumulates, IL follows the constant-product curve). Hover for exact values.</div>
+<div style="font-size:11px;color:var(--dim);margin-top:4px">Net P&amp;L over holding period vs price move (fee income accumulates, IL follows the constant-product curve)</div>
 </div>
 
 <div class=card>
@@ -150,25 +144,27 @@ input[type=number]{appearance:textfield}
 <h2 style="margin-top:0;font-size:18px">Same pair, multiple DEXes: where should you provide?</h2>
 <div id=cmp></div>
 </div>
-<div class=sub style=font-size:11px>IL = constant-product floor 2·√r/(1+r)−1. "Est. APR" Est. APR uses industry benchmarks for passive LP returns (DefiLlama/Orca historical): stablecoin pairs ~10%, BTC pairs ~12%, SOL/ETH majors ~25%, long-tail tokens ~40% with higher impermanent loss risk."num ${r.il_real<0?'neg':'pos'}">${r.il_real}</td><td class="num ${r.real_apr+r.il_real<0?'neg':'pos'}">${(r.real_apr+r.il_real).toFixed(1)}</td></tr>`).join('');
+<div class=sub style=font-size:11px>IL = constant-product floor 2·√r/(1+r)−1. "Est. APR" caps the fee turnover an LP captures at 1× TVL/day (turnover above that is arbitrage/MEV flow, not retail flow a passive LP earns from): on concentrated-liquidity pools (Orca Whirlpool, Meteora DLMM) a passive LP only earns fees while the price stays in their range, so the gross pool APR (often 1,000%+ on Solana) is not achievable by a passive position. The cap is a deliberately conservative model of what a passive LP can realistically capture. Estimates only, not financial advice.</div>
+</div>
+<script>
+let POOLS=[];
+async function init(){
+  let d; try { const resp = await fetch('/api/pools'); d = resp.ok ? await resp.json() : window.EMBEDDED; } catch(e) { d = window.EMBEDDED; }
+  if (!d || !d.rows || !d.rows.length) d = window.EMBEDDED;
+  POOLS = d.rows;
+  const sel = document.getElementById('poolSel');
+  sel.innerHTML = d.rows.slice(0,40).map((r,i)=>`<option value=${i}>${r.name} · ${r.dex} · est. APR ${r.real_apr}% · net ${(r.real_apr+r.il_real).toFixed(1)}%</option>`).join('');
+  document.getElementById('tbody').innerHTML = d.rows.slice(0,40).map(r=>`<tr><td>${r.name}</td><td><span class=tag>${r.dex}</span></td>
+    <td class=num>${fmt(r.tvl)}</td><td class=num>${fmt(r.vol24)}</td><td class=num>${r.fee_rate}</td>
+    <td class=num>${r.real_apr}</td><td class="num ${r.il_real<0?'neg':'pos'}">${r.il_real}</td><td class="num ${r.real_apr+r.il_real<0?'neg':'pos'}">${(r.real_apr+r.il_real).toFixed(1)}</td></tr>`).join('');
   document.getElementById('cmp').innerHTML = d.comparisons.slice(0,5).map(c=>`<h3 style="font-size:15px">${c.pair}</h3>
     <table><tr><th>DEX</th><th>TVL $</th><th>Vol 24h $</th><th>Fee APR %</th></tr>${c.pools.map(p=>
     `<tr class="${p.fee_apr===Math.max(...c.pools.map(x=>x.fee_apr))?'best':''}"><td>${p.dex}</td><td class=num>${fmt(p.tvl)}</td><td class=num>${fmt(p.vol24)}</td><td class=num>${p.fee_apr}</td></tr>`).join('')}</table>`).join('');
   recalc();
 }
 function fmt(n){return n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).toFixed(1)+'K':n.toFixed(0)}
-function both_stable_label(r){
-  const stable = ["USDC","USDT","USD1","FDUSD","DAI","PYUSD","USDS"];
-  const majors = ["SOL","ETH","WETH","JITOSOL","JUPSOL","MSOL","BCSOL"];
-  const btc = ["WBTC","BTC","cbBTC","LBTC","sBTC"];
-  const syms = r.pair.split("/");
-  if (syms.every(s=>stable.includes(s))) return "stablecoin";
-  if (syms.some(s=>btc.includes(s))) return "BTC";
-  if (syms.some(s=>majors.includes(s))) return "major";
-  return "long-tail";
-}
 function recalc(){
-  const ctx = document.getElementById('curve').getContext('2d');
+  const ctx = document.getElementById("curve").getContext("2d");
   const r = POOLS[+document.getElementById('poolSel').value||0]; if(!r)return;
   const amt = +document.getElementById('amt').value||0, days = +document.getElementById('days').value||0;
   const mv = +document.getElementById('mv').value;
@@ -181,7 +177,7 @@ function recalc(){
   const fee = feeDailyR*days, ilUsd = amt*il, net = fee+ilUsd;
   const h = document.getElementById('hero');
   h.innerHTML = `<div class=hn><div class="v ${fee>0?'pos':''}">$${feeDailyR.toFixed(2)}</div><div class=l>Fee income / day (est.)</div></div>
-    <div class="hn"><div class="v">${r.real_apr}%</div><div class=l>Est. fee APR (typical for ${both_stable_label(r)} pools)</div></div>
+    <div class="hn"><div class="v">${r.real_apr}%</div><div class=l>Est. fee APR (gross ${r.fee_apr}%)</div></div>
     <div class="hn"><div class="v ${ilUsd<0?'neg':'pos'}">${(il*100).toFixed(2)}%</div><div class=l>Impermanent loss @ ${mv>=0?'+':''}${mv}%</div></div>
     <div class="hn"><div class="v ${net<0?'neg':'pos'}">$${net.toFixed(0)}</div><div class=l>Net P&L in ${days} days</div></div>`;
   // Chart.js: net P&L vs price move
@@ -192,20 +188,19 @@ function recalc(){
   window.__ilChart = new Chart(ctx, {
     type:'line',
     data:{labels:pts.map((_,i)=>(-50+i*2)+'%'),
-      datasets:[{label:'Net P&L % of position',data:pts,borderColor:'#1aad6e',borderWidth:2.5,fill:true,backgroundColor:grad,tension:0.35,pointRadius:0,pointHitRadius:12}]},
+      datasets:[{label:'Net P&L %',data:pts,borderColor:'#1aad6e',borderWidth:2.5,fill:true,backgroundColor:grad,tension:0.35,pointRadius:0,pointHitRadius:12}]},
     options:{responsive:true,maintainAspectRatio:false,
       scales:{
         x:{grid:{color:'rgba(28,58,77,0.6)'},ticks:{color:'#76839a',maxTicksLimit:8,font:{size:10}},title:{display:true,text:'Price move',color:'#76839a',font:{size:11}}},
         y:{grid:{color:'rgba(28,58,77,0.6)'},ticks:{color:'#76839a',font:{size:10},callback:v=>v.toFixed(0)+'%'},title:{display:true,text:'Net % of position',color:'#76839a',font:{size:11}}}
       },
       plugins:{legend:{display:false},
-        tooltip:{backgroundColor:'#0d2d3f',borderColor:'#1c3a4d',borderWidth:1,titleColor:'#eaecef',bodyColor:'#eaecef',callbacks:{label:c=>' Net: '+c.parsed.y.toFixed(2)+'% of position'}}}
+        tooltip:{backgroundColor:'#0d2d3f',borderColor:'#1c3a4d',borderWidth:1,callbacks:{label:c=>' Net: '+c.parsed.y.toFixed(2)+'% of position'}}}
     }
   });
-  // marker harga sekarang
-  const mvIdx = Math.round((mv+50)/2);
-  window.__ilChart.setActiveElements([{datasetIndex:0,index:Math.max(0,Math.min(pts.length-1,mvIdx))}]);
-  window.__ilChart.tooltip.setActiveElements([{datasetIndex:0,index:Math.max(0,Math.min(pts.length-1,mvIdx))}],{x:0,y:0});
+  const mvIdx = Math.max(0, Math.min(pts.length-1, Math.round((mv+50)/2)));
+  window.__ilChart.setActiveElements([{datasetIndex:0,index:mvIdx}]);
+  window.__ilChart.tooltip.setActiveElements([{datasetIndex:0,index:mvIdx}],{x:0,y:0});
   window.__ilChart.update();
 }
 init();

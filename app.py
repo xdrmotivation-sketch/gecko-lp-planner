@@ -35,10 +35,12 @@ def load_pools(pages=2):
         try:
             dx = inc_map[rel["dex"]["data"]["id"]]; dex_name = dx["attributes"]["name"]; dex_id = dx["id"]
         except Exception: dex_name, dex_id = "?", "?"
-        toks = []
+        toks = []; logos = []
         for k in ("base_token","quote_token"):
-            try: toks.append(inc_map[rel[k]["data"]["id"]]["attributes"].get("symbol","?"))
-            except Exception: toks.append("?")
+            try:
+                ta = inc_map[rel[k]["data"]["id"]]["attributes"]
+                toks.append(ta.get("symbol","?")); logos.append(ta.get("image_url") or "")
+            except Exception: toks.append("?"); logos.append("")
         m = re.search(r"(\d+\.?\d*)%", a.get("name") or "")
         fr = float(m.group(1))/100 if m else DEFAULT_FEE.get(dex_id, 0.0025)
         tvl = float(a.get("reserve_in_usd") or 0); vol = float((a.get("volume_usd") or {}).get("h24") or 0)

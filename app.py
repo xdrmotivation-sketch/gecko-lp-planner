@@ -58,7 +58,7 @@ def load_pools(pages=2):
         elif any(t in major_set for t in toks): bench_apr = 25.0
         else: bench_apr = 40.0
         real_apr = bench_apr
-        rows.append({"name":a.get("name"),"pair":"/".join(sorted(toks)),"dex":dex_name,
+        rows.append({"name":a.get("name"),"pair":"/".join(sorted(toks)),"logos":logos,"dex":dex_name,
             "tvl":tvl,"vol24":vol,"fee_rate":fr*100,"fee24":fee24,"fee_apr":round(fee_apr,1),
             "real_apr":round(real_apr,1),
             "base_price":base_px,"quote_price":quote_px,
@@ -85,11 +85,18 @@ def simulate(pool_row, amount, move_pct, days):
 
 TPL = r"""<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
 <title>Gecko LP Planner · Solana LP Position Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <style>
 :root{--bg:#05202f;--bg2:#0d2d3f;--bd:#1c3a4d;--grn:#1aad6e;--red:#f6465d;--txt:#eaecef;--dim:#76839a}
 *{box-sizing:border-box}
-body{background:var(--bg);color:var(--txt);font-family:-apple-system,Segoe UI,Roboto,sans-serif;margin:0;padding:24px}
+body{background:var(--bg);color:var(--txt);font-family:"Space Grotesk",-apple-system,Segoe UI,Roboto,sans-serif;margin:0;padding:24px}
+.tokchip{display:inline-flex;align-items:center;gap:6px}
+.tokchip img{width:22px;height:22px;border-radius:50%;background:#0d2d3f;border:1px solid var(--bd);object-fit:cover}
+.tokchip img+img{margin-left:-10px}
+.num,h1,h2{font-variant-numeric:tabular-nums}
+h1,h2,.btn{letter-spacing:.02em}
 .wrap{max-width:1100px;margin:0 auto}
 h1{color:var(--grn);margin:0 0 4px;font-size:28px} .sub{color:var(--dim);margin-bottom:8px}
 .attr{font-size:12px;color:var(--dim);margin-bottom:24px}.attr a{color:var(--grn)}
@@ -153,8 +160,8 @@ async function init(){
   if (!d || !d.rows || !d.rows.length) d = window.EMBEDDED;
   POOLS = d.rows;
   const sel = document.getElementById('poolSel');
-  sel.innerHTML = d.rows.slice(0,40).map((r,i)=>`<option value=${i}>${r.name} · ${r.dex} · est. APR ${r.real_apr}% · net ${(r.real_apr+r.il_real).toFixed(1)}%</option>`).join('');
-  document.getElementById('tbody').innerHTML = d.rows.slice(0,40).map(r=>`<tr><td>${r.name}</td><td><span class=tag>${r.dex}</span></td>
+  sel.innerHTML = d.rows.slice(0,40).map((r,i)=>`<option value=${i}>${(r.logos||[]).filter(Boolean).length?r.logos.filter(Boolean).map(u=>`<img src="${u}" style="width:16px;height:16px;border-radius:50%;vertical-align:-3px;margin-right:3px">`).join(''):''} ${r.name} · ${r.dex} · est. APR ${r.real_apr}%</option>`).join('');
+  document.getElementById('tbody').innerHTML = d.rows.slice(0,40).map(r=>`<tr><td>${(r.logos||[]).filter(Boolean).map(u=>`<img src="${u}" style="width:22px;height:22px;border-radius:50%;vertical-align:middle;margin-right:4px;background:#0d2d3f;border:1px solid #1c3a4d">`).join('')}${r.name}</td><td><span class=tag>${r.dex}</span></td>
     <td class=num>${fmt(r.tvl)}</td><td class=num>${fmt(r.vol24)}</td><td class=num>${r.fee_rate}</td>
     <td class=num>${r.real_apr}</td><td class="num ${r.il_real<0?'neg':'pos'}">${r.il_real}</td><td class="num ${r.real_apr+r.il_real<0?'neg':'pos'}">${(r.real_apr+r.il_real).toFixed(1)}</td></tr>`).join('');
   document.getElementById('cmp').innerHTML = d.comparisons.slice(0,5).map(c=>`<h3 style="font-size:15px">${c.pair}</h3>

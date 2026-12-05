@@ -1,5 +1,6 @@
 <!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
 <title>Gecko LP Planner · Solana LP Position Planner</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <style>
 :root{--bg:#05202f;--bg2:#0d2d3f;--bd:#1c3a4d;--grn:#1aad6e;--red:#f6465d;--txt:#eaecef;--dim:#76839a}
 *{box-sizing:border-box}
@@ -45,8 +46,8 @@ input[type=number]{appearance:textfield}
 <input type=range class=slider id=mv min=-50 max=100 value=20 step=1 oninput="recalc()">
 <div class=slbl><span>-50%</span><span>0%</span><span>+100%</span></div>
 <div class=hero id=hero></div>
-<svg id=curve viewBox="0 0 600 180" style="width:100%;background:#05202f;border:1px solid var(--bd);border-radius:8px"></svg>
-<div style="font-size:11px;color:var(--dim);margin-top:4px">Net P&amp;L over holding period vs price move (fee income accumulates, IL follows the constant-product curve)</div>
+<div style="height:260px;background:#05202f;border:1px solid var(--bd);border-radius:8px;padding:8px"><canvas id="curve"></canvas></div>
+<div style="font-size:11px;color:var(--dim);margin-top:4px">Net P&amp;L over holding period vs price move (fee income accumulates, IL follows the constant-product curve). Hover for exact values.</div>
 </div>
 
 <div class=card>
@@ -76,6 +77,7 @@ function both_stable_label(r){
   return "long-tail";
 }
 function recalc(){
+  const ctx = document.getElementById('curve').getContext('2d');
   const r = POOLS[+document.getElementById('poolSel').value||0]; if(!r)return;
   const amt = +document.getElementById('amt').value||0, days = +document.getElementById('days').value||0;
   const mv = +document.getElementById('mv').value;
@@ -91,10 +93,29 @@ function recalc(){
     <div class="hn"><div class="v">${r.real_apr}%</div><div class=l>Est. fee APR (typical for ${both_stable_label(r)} pools)</div></div>
     <div class="hn"><div class="v ${ilUsd<0?'neg':'pos'}">${(il*100).toFixed(2)}%</div><div class=l>Impermanent loss @ ${mv>=0?'+':''}${mv}%</div></div>
     <div class="hn"><div class="v ${net<0?'neg':'pos'}">$${net.toFixed(0)}</div><div class=l>Net P&L in ${days} days</div></div>`;
-  const pts=[]; for(let m=-50;m<=100;m+=5){const rr2=1+m/100;const il2=2*Math.sqrt(Math.max(rr2,1e-6))/(1+Math.max(rr2,1e-6))-1;pts.push([m,(feeDailyR*days+amt*il2)/(amt||1)*100])}
-  const X=m=>(m+50)/150*560+20, Y=p=>170-Math.max(0,Math.min(p,100))/110*150;
-  const path=pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join(' ');
-  document.getElementById('curve').innerHTML = `<line x1="20" y1="${Y(0)}" x2="580" y2="${Y(0)}" stroke="#1c3a4d"/><path d="${path}" fill="none" stroke="#1aad6e" stroke-width="2.5"/><circle cx="${X(mv)}" cy="${Y((net/(amt||1))*100).toFixed(1)}" r="5" fill="#eaecef"/><text x="${X(mv)}" y="${Y((net/(amt||1))*100)-10}" fill="#eaecef" font-size="11" text-anchor="middle">${mv>=0?'+':''}${mv}%</text><text x="30" y="20" fill="#76839a" font-size="11">Net % of position</text>`;
+  // Chart.js: net P&L vs price move
+  const pts=[]; for(let m=-50;m<=100;m+=2){const rr2=1+m/100;const il2=2*Math.sqrt(Math.max(rr2,1e-6))/(1+Math.max(rr2,1e-6))-1;pts.push((feeDailyR*days+amt*il2)/(amt||1)*100)}
+  if(window.__ilChart){ window.__ilChart.destroy(); }
+  const grad = ctx.createLinearGradient(0,0,0,240);
+  grad.addColorStop(0,'rgba(26,173,110,0.35)'); grad.addColorStop(1,'rgba(26,173,110,0.02)');
+  window.__ilChart = new Chart(ctx, {
+    type:'line',
+    data:{labels:pts.map((_,i)=>(-50+i*2)+'%'),
+      datasets:[{label:'Net P&L % of position',data:pts,borderColor:'#1aad6e',borderWidth:2.5,fill:true,backgroundColor:grad,tension:0.35,pointRadius:0,pointHitRadius:12}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      scales:{
+        x:{grid:{color:'rgba(28,58,77,0.6)'},ticks:{color:'#76839a',maxTicksLimit:8,font:{size:10}},title:{display:true,text:'Price move',color:'#76839a',font:{size:11}}},
+        y:{grid:{color:'rgba(28,58,77,0.6)'},ticks:{color:'#76839a',font:{size:10},callback:v=>v.toFixed(0)+'%'},title:{display:true,text:'Net % of position',color:'#76839a',font:{size:11}}}
+      },
+      plugins:{legend:{display:false},
+        tooltip:{backgroundColor:'#0d2d3f',borderColor:'#1c3a4d',borderWidth:1,titleColor:'#eaecef',bodyColor:'#eaecef',callbacks:{label:c=>' Net: '+c.parsed.y.toFixed(2)+'% of position'}}}
+    }
+  });
+  // marker harga sekarang
+  const mvIdx = Math.round((mv+50)/2);
+  window.__ilChart.setActiveElements([{datasetIndex:0,index:Math.max(0,Math.min(pts.length-1,mvIdx))}]);
+  window.__ilChart.tooltip.setActiveElements([{datasetIndex:0,index:Math.max(0,Math.min(pts.length-1,mvIdx))}],{x:0,y:0});
+  window.__ilChart.update();
 }
 init();
 </script></body></html>
